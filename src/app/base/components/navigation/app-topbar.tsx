@@ -13,7 +13,7 @@ export function AppTopbar() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <nav className="sticky top-0 z-20 flex h-12 items-center justify-between gap-2 border-b bg-sidebar p-2">
+    <nav className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b bg-sidebar p-2">
       <SidebarTrigger />
 
       <Tooltip>
