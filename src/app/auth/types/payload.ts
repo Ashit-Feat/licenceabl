@@ -1,0 +1,15 @@
+export type SignUpPayloadType = {
+  name: string
+  email: string
+  password: string
+}
+
+export type LoginPayloadType = {
+  email: string
+  password: string
+}
+
+export type VerifyOtpPayloadType = {
+  email: string
+  otp: string
+}

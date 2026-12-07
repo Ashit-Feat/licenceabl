@@ -1,0 +1,29 @@
+import { Route, Routes } from "react-router-dom"
+import AuthLayout from "./auth/layout"
+import { AUTH_ROUTE } from "./auth/const/route"
+import BaseLayout from "./base/layout"
+import { LoginPage } from "./auth/page/login"
+import { SignUpPage } from "./auth/page/sign-up"
+import { VerifyOtpPage } from "./auth/page/verify-otp"
+import { ForgotPasswordPage } from "./auth/page/forgot-password"
+import { DashboardPage } from "./base/pages/dashboard"
+import { BASE_ROUTE } from "./base/const/route"
+
+export default function AppRoute() {
+  return (
+    <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path={AUTH_ROUTE.login} element={<LoginPage />} />
+        <Route path={AUTH_ROUTE.signUp} element={<SignUpPage />} />
+        <Route
+          path={AUTH_ROUTE.forgotPassword}
+          element={<ForgotPasswordPage />}
+        />
+        <Route path={AUTH_ROUTE.verifyOtp} element={<VerifyOtpPage />} />
+      </Route>
+      <Route element={<BaseLayout />}>
+        <Route path={BASE_ROUTE.base} element={<DashboardPage />} />
+      </Route>
+    </Routes>
+  )
+}
