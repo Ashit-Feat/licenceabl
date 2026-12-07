@@ -8,6 +8,9 @@ import { VerifyOtpPage } from "./auth/page/verify-otp"
 import { ForgotPasswordPage } from "./auth/page/forgot-password"
 import { DashboardPage } from "./base/pages/dashboard"
 import { BASE_ROUTE } from "./base/const/route"
+import { ProductPage } from "./base/pages/product"
+import { ClientPage } from "./base/pages/client"
+import { LicencePage } from "./base/pages/licence"
 
 export default function AppRoute() {
   return (
@@ -23,6 +26,9 @@ export default function AppRoute() {
       </Route>
       <Route element={<BaseLayout />}>
         <Route path={BASE_ROUTE.base} element={<DashboardPage />} />
+        <Route path={BASE_ROUTE.product} element={<ProductPage />} />
+        <Route path={BASE_ROUTE.client} element={<ClientPage />} />
+        <Route path={BASE_ROUTE.licence} element={<LicencePage />} />
       </Route>
     </Routes>
   )

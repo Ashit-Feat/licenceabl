@@ -32,17 +32,17 @@ export function VerifyOtpForm({
           <FieldLabel htmlFor="otp">OTP</FieldLabel>
           <InputOTP id="digits-only" maxLength={6} pattern={REGEXP_ONLY_DIGITS}>
             <InputOTPGroup className="w-full justify-between">
-              <InputOTPSlot className="size-10 rounded-lg border" index={0} />
-              <InputOTPSlot className="size-10 rounded-lg border" index={1} />
-              <InputOTPSlot className="size-10 rounded-lg border" index={2} />
-              <InputOTPSlot className="size-10 rounded-lg border" index={3} />
-              <InputOTPSlot className="size-10 rounded-lg border" index={4} />
-              <InputOTPSlot className="size-10 rounded-lg border" index={5} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={0} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={1} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={2} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={3} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={4} />
+              <InputOTPSlot className="size-12 rounded-lg border" index={5} />
             </InputOTPGroup>
           </InputOTP>
         </Field>
         <Field>
-          <Button type="submit">Send OTP</Button>
+          <Button type="submit">Verify</Button>
         </Field>
         <Field>
           <FieldDescription className="text-center">

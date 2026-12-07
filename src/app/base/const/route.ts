@@ -2,4 +2,7 @@ const BASE = "/base"
 
 export const BASE_ROUTE = {
   base: BASE,
+  product: `${BASE}/product`,
+  client: `${BASE}/client`,
+  licence: `${BASE}/licence`,
 }

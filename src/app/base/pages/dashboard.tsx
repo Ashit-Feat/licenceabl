@@ -1,3 +1,7 @@
+import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
+
 export function DashboardPage() {
-  return <div>Dashboard</div>
+  useSetBreadcrumb([{ label: "Dashboard" }])
+
+  return <div className="h-[200vh] w-[200vw] overflow-auto">Dashboard</div>
 }

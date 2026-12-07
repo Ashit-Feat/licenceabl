@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="100%" height="100%">
+  <defs>
+    
+    <filter id="wood-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.28" numOctaves="3" seed="14" result="noise" />
+      <feColorMatrix type="matrix" values="
+        0.18 0 0 0 0
+        0.12 0 0 0 0
+        0.02 0 0 0 0
+        0    0 0 0.22 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+    </filter>
+
+    
+    <linearGradient id="plank-shade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066" stop-opacity="0.35" />
+      <stop offset="12%" stop-color="#F3C70B" stop-opacity="0" />
+      <stop offset="88%" stop-color="#F3C70B" stop-opacity="0" />
+      <stop offset="100%" stop-color="#9E6B00" stop-opacity="0.45" />
+    </linearGradient>
+
+    
+    <g id="plank-row">
+      <rect width="1536" height="60" fill="#F3C70B" />
+      <rect width="1536" height="60" fill="url(#plank-shade)" />
+      
+      <rect y="60" width="1536" height="4" fill="#5C3A00" />
+      <rect y="63" width="1536" height="1" fill="#FFD147" opacity="0.5" />
+    </g>
+  </defs>
+
+  
+  <rect width="1536" height="1024" fill="#F3C70B" />
+
+  
+  <g filter="url(#wood-grain)">
+    <use href="#plank-row" y="0" />
+    <use href="#plank-row" y="64" />
+    <use href="#plank-row" y="128" />
+    <use href="#plank-row" y="192" />
+    <use href="#plank-row" y="256" />
+    <use href="#plank-row" y="320" />
+    <use href="#plank-row" y="384" />
+    <use href="#plank-row" y="448" />
+    <use href="#plank-row" y="512" />
+    <use href="#plank-row" y="576" />
+    <use href="#plank-row" y="640" />
+    <use href="#plank-row" y="704" />
+    <use href="#plank-row" y="768" />
+    <use href="#plank-row" y="832" />
+    <use href="#plank-row" y="896" />
+    <use href="#plank-row" y="960" />
+
+    
+    <g fill="none" stroke="#C98A06" stroke-linecap="round" opacity="0.45">
+      
+      <ellipse cx="350" cy="222" rx="14" ry="7" stroke-width="2" />
+      <path d="M 210 222 Q 350 202 520 222" stroke-width="1.5" />
+      <path d="M 240 225 Q 350 240 490 225" stroke-width="1.2" />
+
+      
+      <ellipse cx="1180" cy="478" rx="12" ry="6" stroke-width="2" />
+      <path d="M 1020 478 Q 1180 460 1340 478" stroke-width="1.5" />
+
+      
+      <ellipse cx="605" cy="862" rx="15" ry="7.5" stroke-width="2" />
+      <path d="M 440 862 Q 605 842 780 862" stroke-width="1.5" />
+      <path d="M 480 865 Q 605 882 750 865" stroke-width="1.2" />
+
+      
+      <ellipse cx="940" cy="926" rx="11" ry="5.5" stroke-width="1.8" />
+      <path d="M 810 926 Q 940 910 1080 926" stroke-width="1.4" />
+    </g>
+  </g>
+</svg>
