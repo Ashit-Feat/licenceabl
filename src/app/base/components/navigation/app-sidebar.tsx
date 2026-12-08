@@ -15,6 +15,7 @@ import {
 import { cn } from "cn"
 import { NavLink, useLocation } from "react-router-dom"
 import { AppLogo } from "@/components/shared/app-logo"
+import { NavUser } from "../shared/nav-user"
 
 export function AppSidebar() {
   const location = useLocation()
@@ -70,7 +71,15 @@ export function AppSidebar() {
           })}
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter />
+      <SidebarFooter>
+        <NavUser
+          user={{
+            avatar: "https://me.fluoce.com/favicon.svg",
+            email: "mulaniashit@gmail.com",
+            name: "Ashit Mulani",
+          }}
+        />
+      </SidebarFooter>
     </Sidebar>
   )
 }

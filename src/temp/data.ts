@@ -1,4 +1,5 @@
 import type { ClientTypes } from "@/app/base/types/client-types"
+import type { DashboardTypes } from "@/app/base/types/dashboard-types"
 import type { IssuedLicenceTypes } from "@/app/base/types/issued-licence-types"
 import type { LicenceTypes } from "@/app/base/types/licence-types"
 import type { ProductTypes } from "@/app/base/types/product-types"
@@ -27,6 +28,14 @@ export const products: ProductTypes[] = [
     logo: "http://localhost:3000/product-icon/tenderabl.svg",
     description:
       "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
+    version: "v1.0.0",
+    status: "Development",
+  },
+  {
+    id: "4",
+    name: "Licenceabl",
+    logo: "http://localhost:3000/product-icon/licenceabl.svg",
+    description: "Issue, renew and track client licences in one place.",
     version: "v1.0.0",
     status: "Development",
   },
@@ -1066,3 +1075,44 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     status: "Expired",
   },
 ]
+
+export const DashboardData: DashboardTypes = {
+  cards: [
+    {
+      lable: "Products",
+      value: products.length.toString(),
+      items: products.slice(0, 4).map((product) => ({
+        id: product.id,
+        name: product.name,
+        logo: product.logo,
+      })),
+    },
+    {
+      lable: "Clients",
+      value: clients.length.toString(),
+      items: clients.slice(0, 4).map((client) => ({
+        id: client.id,
+        name: client.name,
+        logo: client.logo,
+      })),
+    },
+    {
+      lable: "Licences",
+      value: licences.length.toString(),
+      items: licences.slice(0, 4).map((licence) => ({
+        id: licence.id,
+        name: licence.name,
+        logo: licence.logo,
+      })),
+    },
+    {
+      lable: "Issued Licences",
+      value: issuedLicences.length.toString(),
+      items: issuedLicences.slice(0, 4).map((issued) => ({
+        id: issued.id,
+        name: issued.name,
+        logo: issued.product.logo,
+      })),
+    },
+  ],
+}
