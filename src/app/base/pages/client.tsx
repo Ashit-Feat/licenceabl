@@ -1,3 +1,5 @@
+import { PageHeader } from "../components/shared/page-header"
+import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 
@@ -9,5 +11,12 @@ export function ClientPage() {
     },
   ])
 
-  return <div>Client</div>
+  return (
+    <PageWrapper>
+      <PageHeader
+        title="Clients"
+        description="Manage your clients and their licensing accounts."
+      />
+    </PageWrapper>
+  )
 }

@@ -7,9 +7,9 @@ export default function BaseLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main className="flex min-h-0 flex-1 flex-col">
+      <main className="flex h-svh min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopbar />
-        <div className="min-h-0 w-full flex-1 overflow-x-auto">
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto p-6 sm:p-8">
           <Outlet />
         </div>
       </main>
