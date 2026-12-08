@@ -8,7 +8,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { SIDEBAR_MENU } from "../../const/sidebar-menu"
+import {
+  SIDEBAR_BASE_MENU,
+  SIDEBAR_LICENSING_MENU,
+} from "../../const/sidebar-menu"
 import { cn } from "cn"
 import { NavLink, useLocation } from "react-router-dom"
 import { AppLogo } from "@/components/shared/app-logo"
@@ -24,7 +27,29 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup className="gap-1">
           <SidebarGroupLabel>Base Menu</SidebarGroupLabel>
-          {SIDEBAR_MENU.map((menu) => {
+          {SIDEBAR_BASE_MENU.map((menu) => {
+            const isActive = menu.to == location.pathname
+            return (
+              <SidebarMenuItem className="pl-3" key={menu.name}>
+                <NavLink to={menu.to}>
+                  <SidebarMenuButton
+                    className={cn(
+                      isActive
+                        ? "pointer-events-none bg-primary text-primary-foreground"
+                        : "",
+                      "h-9"
+                    )}
+                  >
+                    <menu.icon weight="bold" size={22} /> {menu.name}
+                  </SidebarMenuButton>
+                </NavLink>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarGroup>
+        <SidebarGroup className="gap-1">
+          <SidebarGroupLabel>Licensing</SidebarGroupLabel>
+          {SIDEBAR_LICENSING_MENU.map((menu) => {
             const isActive = menu.to == location.pathname
             return (
               <SidebarMenuItem className="pl-3" key={menu.name}>

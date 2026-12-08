@@ -11,6 +11,7 @@ import { BASE_ROUTE } from "./base/const/route"
 import { ProductPage } from "./base/pages/product"
 import { ClientPage } from "./base/pages/client"
 import { LicencePage } from "./base/pages/licence"
+import { IssuedLicencesPage } from "./base/pages/issued-licences"
 
 export default function AppRoute() {
   return (
@@ -29,6 +30,10 @@ export default function AppRoute() {
         <Route path={BASE_ROUTE.product} element={<ProductPage />} />
         <Route path={BASE_ROUTE.client} element={<ClientPage />} />
         <Route path={BASE_ROUTE.licence} element={<LicencePage />} />
+        <Route
+          path={BASE_ROUTE.issuedLicences}
+          element={<IssuedLicencesPage />}
+        />
       </Route>
     </Routes>
   )

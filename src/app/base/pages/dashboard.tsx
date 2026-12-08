@@ -3,7 +3,11 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 
 export function DashboardPage() {
-  useSetBreadcrumb([{ label: "Dashboard" }])
+  useSetBreadcrumb([
+    {
+      label: "Dashboard",
+    },
+  ])
 
   return (
     <PageWrapper>

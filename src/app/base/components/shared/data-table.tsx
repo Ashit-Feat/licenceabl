@@ -29,7 +29,7 @@ export function DataTable<TData extends RowData>({
   return (
     <div className="flex-1 overflow-hidden">
       <Table>
-        <TableHeader className="bg-muted">
+        <TableHeader className="bg-sidebar">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
