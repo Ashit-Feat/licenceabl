@@ -6,7 +6,7 @@ export function AppLogo() {
   return (
     <Link to={BASE_ROUTE.base} className="flex items-center gap-2 text-xl">
       <DropboxLogoIcon size={28} weight="bold" className="text-primary" />
-      Licence
+      Licenceabl
     </Link>
   )
 }

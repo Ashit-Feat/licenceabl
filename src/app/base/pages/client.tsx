@@ -7,8 +7,16 @@ import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { Button } from "@/components/ui/button"
 import { PlusIcon } from "@phosphor-icons/react"
+import { parseAsBoolean, useQueryState } from "nuqs"
+import { URL_QUERY_KEY } from "../const/url-query-key"
+import { ClientForm } from "../components/form/client-form"
 
 export function ClientPage() {
+  const [showFormSheet, setShowFormSheet] = useQueryState(
+    URL_QUERY_KEY.clientFormSheet,
+    parseAsBoolean.withDefault(false)
+  )
+
   useSetBreadcrumb([
     {
       label: "Dashboard",
@@ -26,9 +34,11 @@ export function ClientPage() {
           title="Clients"
           description="Manage your clients and their licensing accounts."
         />
-        <Button size="sm">
-          <PlusIcon /> Client
-        </Button>
+        <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+          <Button size="sm">
+            <PlusIcon /> Client
+          </Button>
+        </ClientForm>
       </div>
       <DataTable
         columns={ClientColumns}

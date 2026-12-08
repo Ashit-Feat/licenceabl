@@ -7,8 +7,16 @@ import { PlusIcon } from "@phosphor-icons/react"
 import { DataTable } from "../components/shared/data-table"
 import { LicenceColumns } from "../components/columns/licence-columns"
 import { licences } from "@/temp/data"
+import { parseAsBoolean, useQueryState } from "nuqs"
+import { URL_QUERY_KEY } from "../const/url-query-key"
+import { LicenceForm } from "../components/form/licence-form"
 
 export function LicencePage() {
+  const [showFormSheet, setShowFormSheet] = useQueryState(
+    URL_QUERY_KEY.licenceFormSheet,
+    parseAsBoolean.withDefault(false)
+  )
+
   useSetBreadcrumb([
     {
       label: "Dashboard",
@@ -26,9 +34,11 @@ export function LicencePage() {
           title="Licences"
           description="Generate, track, and manage all issued licence"
         />
-        <Button size="sm">
-          <PlusIcon /> Licence
-        </Button>
+        <LicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+          <Button size="sm">
+            <PlusIcon /> Licence
+          </Button>
+        </LicenceForm>
       </div>
       <DataTable
         columns={LicenceColumns}

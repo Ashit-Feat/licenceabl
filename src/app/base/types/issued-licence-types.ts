@@ -1,9 +1,14 @@
-export type IssuedLicenceTypes<C, P, L> = {
+import type { ClientTypes } from "./client-types"
+import type { LicenceTypes } from "./licence-types"
+import type { ProductTypes } from "./product-types"
+
+export type IssuedLicenceTypes = {
   id: string
+  name: string
   remark?: string
-  client: C
-  product: P
-  licence: L
+  client: ClientTypes
+  product: ProductTypes
+  licence: LicenceTypes
   issuedAt: string
   expiresAt: string
   status: "Active" | "Expired" | "Revoked"

@@ -63,7 +63,9 @@ export const LicenceColumns = columnHelper.columns([
   }),
   columnHelper.accessor("billingCycle", {
     header: "BillingCycle",
-    cell: (info) => <span className="text-sm">{info.getValue()}</span>,
+    cell: (info) => (
+      <span className="text-sm text-muted-foreground">{info.getValue()}</span>
+    ),
   }),
   columnHelper.accessor("status", {
     header: "Status",

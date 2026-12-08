@@ -7,8 +7,16 @@ import { PlusIcon } from "@phosphor-icons/react"
 import { DataTable } from "../components/shared/data-table"
 import { ProductColumns } from "../components/columns/product-columns"
 import { products } from "@/temp/data"
+import { parseAsBoolean, useQueryState } from "nuqs"
+import { URL_QUERY_KEY } from "../const/url-query-key"
+import { ProductForm } from "../components/form/product-form"
 
 export function ProductPage() {
+  const [showFormSheet, setShowFormSheet] = useQueryState(
+    URL_QUERY_KEY.productFormSheet,
+    parseAsBoolean.withDefault(false)
+  )
+
   useSetBreadcrumb([
     {
       label: "Dashboard",
@@ -26,9 +34,11 @@ export function ProductPage() {
           title="Products"
           description="Manage the software and services available for licensing."
         />
-        <Button size="sm">
-          <PlusIcon /> Product
-        </Button>
+        <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+          <Button size="sm">
+            <PlusIcon /> Product
+          </Button>
+        </ProductForm>
       </div>
       <DataTable
         columns={ProductColumns}
