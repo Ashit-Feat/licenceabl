@@ -6,7 +6,11 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { Button } from "@/components/ui/button"
-import { PlusIcon, UsersIcon } from "@phosphor-icons/react"
+import {
+  ArrowCounterClockwiseIcon,
+  PlusIcon,
+  UsersIcon,
+} from "@phosphor-icons/react"
 import { parseAsBoolean, useQueryState } from "nuqs"
 import { URL_QUERY_KEY } from "../const/url-query-key"
 import { ClientForm } from "../components/form/client-form"
@@ -35,11 +39,16 @@ export function ClientPage() {
           description="Manage your clients and their licensing accounts."
           icon={<UsersIcon />}
         />
-        <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
-          <Button size="sm">
-            <PlusIcon /> Client
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
           </Button>
-        </ClientForm>
+          <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+            <Button size="sm">
+              <PlusIcon /> Client
+            </Button>
+          </ClientForm>
+        </div>
       </div>
       <DataTable
         columns={ClientColumns}

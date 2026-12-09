@@ -23,9 +23,11 @@ export function DashboardPage() {
           description="Get an overview of your licensing activity"
           icon={<LayoutIcon />}
         />
-        <Button variant="outline" size="icon-sm">
-          <ArrowCounterClockwiseIcon />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
+          </Button>
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {DashboardData?.cards?.map((card) => (

@@ -9,7 +9,7 @@ export function SidebarNavItem({ menu }: { menu: SidebarMenuIteamType }) {
 
   return (
     <SidebarMenuItem className="pl-3">
-      <NavLink to={menu.to}>
+      <NavLink to={menu.to} tabIndex={-1}>
         <SidebarMenuButton
           className={cn(
             isActive

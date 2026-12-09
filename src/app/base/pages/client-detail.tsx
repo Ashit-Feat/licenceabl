@@ -5,7 +5,11 @@ import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
 import { Button } from "@/components/ui/button"
-import { PencilSimpleIcon, UserIcon } from "@phosphor-icons/react"
+import {
+  ArrowCounterClockwiseIcon,
+  PencilSimpleIcon,
+  UserIcon,
+} from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
 import { ClientForm } from "../components/form/client-form"
 
@@ -15,7 +19,7 @@ export function ClientDetailPage() {
   }>()
 
   const [showFormSheet, setShowFormSheet] = useQueryState(
-    URL_QUERY_KEY.productFormSheet,
+    URL_QUERY_KEY.clientFormSheet,
     parseAsBoolean.withDefault(false)
   )
 
@@ -41,11 +45,16 @@ export function ClientDetailPage() {
           description="Manage your clients and their licensing accounts."
           icon={<UserIcon />}
         />
-        <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
-          <Button size="sm">
-            <PencilSimpleIcon /> Edit
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
           </Button>
-        </ClientForm>
+          <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+            <Button size="sm">
+              <PencilSimpleIcon /> Edit
+            </Button>
+          </ClientForm>
+        </div>
       </div>
     </PageWrapper>
   )

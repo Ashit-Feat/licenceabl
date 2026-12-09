@@ -4,10 +4,14 @@ import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
-import { ProductForm } from "../components/form/product-form"
 import { Button } from "@/components/ui/button"
-import { CreditCardIcon, PencilSimpleIcon } from "@phosphor-icons/react"
+import {
+  ArrowCounterClockwiseIcon,
+  CreditCardIcon,
+  PencilSimpleIcon,
+} from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
+import { LicenceForm } from "../components/form/licence-form"
 
 export function LicenceDetailPage() {
   const { id } = useParams<{
@@ -15,7 +19,7 @@ export function LicenceDetailPage() {
   }>()
 
   const [showFormSheet, setShowFormSheet] = useQueryState(
-    URL_QUERY_KEY.productFormSheet,
+    URL_QUERY_KEY.licenceFormSheet,
     parseAsBoolean.withDefault(false)
   )
 
@@ -41,11 +45,16 @@ export function LicenceDetailPage() {
           description="Generate, track, and manage all issued licence"
           icon={<CreditCardIcon />}
         />
-        <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
-          <Button size="sm">
-            <PencilSimpleIcon /> Edit
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
           </Button>
-        </ProductForm>
+          <LicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+            <Button size="sm">
+              <PencilSimpleIcon /> Edit
+            </Button>
+          </LicenceForm>
+        </div>
       </div>
     </PageWrapper>
   )

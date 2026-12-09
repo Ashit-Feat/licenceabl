@@ -6,7 +6,11 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
 import { ProductForm } from "../components/form/product-form"
 import { Button } from "@/components/ui/button"
-import { PencilSimpleIcon, SquaresFourIcon } from "@phosphor-icons/react"
+import {
+  ArrowCounterClockwiseIcon,
+  PencilSimpleIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
 
 export function ProductDetailPage() {
@@ -41,11 +45,16 @@ export function ProductDetailPage() {
           description="Manage the software and services available for licensing."
           icon={<SquaresFourIcon />}
         />
-        <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
-          <Button size="sm">
-            <PencilSimpleIcon /> Edit
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
           </Button>
-        </ProductForm>
+          <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+            <Button size="sm">
+              <PencilSimpleIcon /> Edit
+            </Button>
+          </ProductForm>
+        </div>
       </div>
     </PageWrapper>
   )

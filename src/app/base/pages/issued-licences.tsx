@@ -6,7 +6,11 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { Button } from "@/components/ui/button"
-import { HandDepositIcon, PlusIcon } from "@phosphor-icons/react"
+import {
+  ArrowCounterClockwiseIcon,
+  HandDepositIcon,
+  PlusIcon,
+} from "@phosphor-icons/react"
 import { parseAsBoolean, useQueryState } from "nuqs"
 import { URL_QUERY_KEY } from "../const/url-query-key"
 import { IssuedLicenceForm } from "../components/form/issued-licence-form"
@@ -35,11 +39,19 @@ export function IssuedLicencesPage() {
           description="View and manage all licence assigned to your clients."
           icon={<HandDepositIcon />}
         />
-        <IssuedLicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
-          <Button size="sm">
-            <PlusIcon /> Issue Licence
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon-sm">
+            <ArrowCounterClockwiseIcon />
           </Button>
-        </IssuedLicenceForm>
+          <IssuedLicenceForm
+            open={showFormSheet}
+            onOpenChange={setShowFormSheet}
+          >
+            <Button size="sm">
+              <PlusIcon /> Issue Licence
+            </Button>
+          </IssuedLicenceForm>
+        </div>
       </div>
       <DataTable
         columns={issuedLicenceColumns}
