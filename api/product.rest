@@ -6,6 +6,7 @@ Content-Type: application/json
 }
 // response 
  statusCode: ...,
+ sucess: ...,
  message: ...,
  data : {
     product: ...
@@ -19,6 +20,7 @@ Content-Type: application/json
 }
 // response 
  statusCode: ...,
+ sucess: ...,
  message: ...,
  data : {
     product: ...
@@ -29,6 +31,7 @@ DELETE   http://locahost:8000/api/product/:product-id
 Content-Type: application/json
 // response 
  statusCode: ...,
+ sucess: ...,
  message: ...,
  data : {}
 
@@ -38,6 +41,7 @@ GET   http://locahost:8000/api/product?...filters
 Content-Type: application/json
 // response 
  statusCode: ...,
+ sucess: ...,
  message: ...,
  data : {
     products: [
@@ -51,6 +55,7 @@ GET   http://locahost:8000/api/product/:product-id
 Content-Type: application/json
 // response 
  statusCode: ...,
+ sucess: ...,
  message: ...,
  data : {
     product: ...
