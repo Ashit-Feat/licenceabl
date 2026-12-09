@@ -4,10 +4,10 @@ import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
-import { ProductForm } from "../components/form/product-form"
 import { Button } from "@/components/ui/button"
 import { PencilSimpleIcon, UserIcon } from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
+import { ClientForm } from "../components/form/client-form"
 
 export function ClientDetailPage() {
   const { id } = useParams<{
@@ -41,11 +41,11 @@ export function ClientDetailPage() {
           description="Manage your clients and their licensing accounts."
           icon={<UserIcon />}
         />
-        <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+        <ClientForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">
             <PencilSimpleIcon /> Edit
           </Button>
-        </ProductForm>
+        </ClientForm>
       </div>
     </PageWrapper>
   )

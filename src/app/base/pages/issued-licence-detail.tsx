@@ -4,10 +4,10 @@ import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
-import { ProductForm } from "../components/form/product-form"
 import { Button } from "@/components/ui/button"
 import { HandDepositIcon, PencilSimpleIcon } from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
+import { IssuedLicenceForm } from "../components/form/issued-licence-form"
 
 export function IssuedLicenceDetailPage() {
   const { id } = useParams<{
@@ -41,11 +41,11 @@ export function IssuedLicenceDetailPage() {
           description="View and manage all licence assigned to your clients."
           icon={<HandDepositIcon />}
         />
-        <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
+        <IssuedLicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">
             <PencilSimpleIcon /> Edit
           </Button>
-        </ProductForm>
+        </IssuedLicenceForm>
       </div>
     </PageWrapper>
   )
