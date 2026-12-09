@@ -1,0 +1,57 @@
+###
+POST http://locahost:8000/api/licence
+Content-Type: application/json
+{
+  ...body
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    licence: ...
+ }
+
+###
+PATCH  http://locahost:8000/api/licence/:licence-id
+Content-Type: application/json
+{
+  ...body
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    licence: ...
+ }
+
+###
+DELETE   http://locahost:8000/api/licence/:licence-id
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {}
+
+ 
+###
+GET   http://locahost:8000/api/licence?...filters
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    licences: [
+        ...
+    ]
+ }
+
+ 
+###
+GET   http://locahost:8000/api/licence/:licence-id
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    licence: ...
+ }

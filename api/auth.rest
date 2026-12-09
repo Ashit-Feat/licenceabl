@@ -1,0 +1,73 @@
+###
+POST http://locahost:8000/api/auth/signup
+Content-Type: application/json
+{
+  "name": "",
+  "email": "",
+  "password": ""
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    email: ...
+ }
+
+###
+POST http://locahost:8000/api/auth/login
+Content-Type: application/json
+{
+  "email": "",
+  "password": ""
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    user: ...
+    accessToken: ...
+    refreshToken: ...
+    // or direct set token in cookies
+ }
+
+
+###
+PATCH http://locahost:8000/api/auth/forgot-password
+Content-Type: application/json
+{
+  "email": "",
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    email: ...
+ }
+
+###
+POST http://locahost:8000/api/auth/verify-otp
+Content-Type: application/json
+{
+  "email": "",
+  "otp":""
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    user: ...
+ }
+
+###
+PATCH http://locahost:8000/api/auth/refresh
+Content-Type: application/json
+{
+  "refreshToken":""
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    accessToken: ...,
+    refreshToken: ...
+ }

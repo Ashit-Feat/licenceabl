@@ -1,0 +1,57 @@
+###
+POST http://locahost:8000/api/client
+Content-Type: application/json
+{
+  ...body
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    client: ...
+ }
+
+###
+PATCH  http://locahost:8000/api/client/:client-id
+Content-Type: application/json
+{
+  ...body
+}
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    client: ...
+ }
+
+###
+DELETE   http://locahost:8000/api/client/:client-id
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {}
+
+ 
+###
+GET   http://locahost:8000/api/client?...filters
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    clients: [
+        ...
+    ]
+ }
+
+ 
+###
+GET   http://locahost:8000/api/client/:client-id
+Content-Type: application/json
+// response 
+ statusCode: ...,
+ message: ...,
+ data : {
+    client: ...
+ }
