@@ -6,11 +6,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { funcTrunc } from "../../func/func-trunc"
 import { DotsThreeOutlineVerticalIcon } from "@phosphor-icons/react"
 import type { ClientTypes } from "../../types/client-types"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { TableLinkCard } from "../shared/table-link-card"
+import { BASE_ROUTE } from "../../const/route"
 
 const columnHelper = createColumnHelper<
   DataTableFeatures,
@@ -34,28 +34,12 @@ export const ClientColumns = columnHelper.columns([
     cell: (info) => {
       const client = info.row?.original
       return (
-        <div className="group flex cursor-pointer items-center gap-2">
-          <Avatar className="size-10 p-2">
-            <AvatarImage src={client?.logo} className="object-contain" />
-            <AvatarFallback>
-              {funcTrunc(client?.name, 2)?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <h3
-              className="underline-offset-4 group-hover:text-primary group-hover:underline"
-              title={client?.name}
-            >
-              {funcTrunc(client?.name, 24)}
-            </h3>
-            <span
-              className="text-xs text-muted-foreground"
-              title={client?.email}
-            >
-              {funcTrunc(client?.email, 48)}
-            </span>
-          </div>
-        </div>
+        <TableLinkCard
+          to={BASE_ROUTE.clientDetail(client.id)}
+          title={client?.name}
+          description={client?.industry}
+          logo={client.logo}
+        />
       )
     },
   }),

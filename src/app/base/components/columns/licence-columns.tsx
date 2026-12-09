@@ -6,11 +6,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { funcTrunc } from "../../func/func-trunc"
 import { DotsThreeOutlineVerticalIcon } from "@phosphor-icons/react"
 import type { LicenceTypes } from "../../types/licence-types"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { TableLinkCard } from "../shared/table-link-card"
+import { BASE_ROUTE } from "../../const/route"
 
 const columnHelper = createColumnHelper<
   DataTableFeatures,
@@ -32,28 +32,12 @@ export const LicenceColumns = columnHelper.columns([
     cell: (info) => {
       const licence = info.row?.original
       return (
-        <div className="group flex cursor-pointer items-center gap-2">
-          <Avatar className="size-10 p-2">
-            <AvatarImage src={licence?.logo} className="object-contain" />
-            <AvatarFallback>
-              {funcTrunc(licence?.name, 2)?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <h3
-              className="underline-offset-4 group-hover:text-primary group-hover:underline"
-              title={licence?.name}
-            >
-              {funcTrunc(licence?.name, 24)}
-            </h3>
-            <span
-              className="text-xs text-muted-foreground"
-              title={licence?.description}
-            >
-              {funcTrunc(licence?.description, 48)}
-            </span>
-          </div>
-        </div>
+        <TableLinkCard
+          to={BASE_ROUTE.licenceDetail(licence.id)}
+          title={licence?.name}
+          description={licence?.description}
+          logo={licence?.logo}
+        />
       )
     },
   }),

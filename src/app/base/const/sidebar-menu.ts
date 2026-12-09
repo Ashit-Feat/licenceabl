@@ -6,8 +6,9 @@ import {
   UsersIcon,
 } from "@phosphor-icons/react"
 import { BASE_ROUTE } from "./route"
+import type { SidebarMenuIteamType } from "../types/comman"
 
-export const SIDEBAR_BASE_MENU = [
+export const SIDEBAR_BASE_MENU: SidebarMenuIteamType[] = [
   {
     name: "Dashboard",
     to: BASE_ROUTE.base,
@@ -30,7 +31,7 @@ export const SIDEBAR_BASE_MENU = [
   },
 ]
 
-export const SIDEBAR_LICENSING_MENU = [
+export const SIDEBAR_LICENSING_MENU: SidebarMenuIteamType[] = [
   {
     name: "Issued Licences",
     to: BASE_ROUTE.issuedLicences,

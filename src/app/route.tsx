@@ -12,6 +12,10 @@ import { ProductPage } from "./base/pages/product"
 import { ClientPage } from "./base/pages/client"
 import { LicencePage } from "./base/pages/licence"
 import { IssuedLicencesPage } from "./base/pages/issued-licences"
+import { ProductDetailPage } from "./base/pages/product-detail"
+import { ClientDetailPage } from "./base/pages/client-detail"
+import { LicenceDetailPage } from "./base/pages/licence-detail"
+import { IssuedLicenceDetailPage } from "./base/pages/issued-licence-detail"
 
 export default function AppRoute() {
   return (
@@ -33,6 +37,22 @@ export default function AppRoute() {
         <Route
           path={BASE_ROUTE.issuedLicences}
           element={<IssuedLicencesPage />}
+        />
+        <Route
+          path={BASE_ROUTE.productDetail()}
+          element={<ProductDetailPage />}
+        />
+        <Route
+          path={BASE_ROUTE.clientDetail()}
+          element={<ClientDetailPage />}
+        />
+        <Route
+          path={BASE_ROUTE.licenceDetail()}
+          element={<LicenceDetailPage />}
+        />
+        <Route
+          path={BASE_ROUTE.issuedLicenceDetail()}
+          element={<IssuedLicenceDetailPage />}
         />
       </Route>
     </Routes>
