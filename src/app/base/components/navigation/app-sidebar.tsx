@@ -24,13 +24,13 @@ export function AppSidebar() {
         <SidebarGroup className="gap-1">
           <SidebarGroupLabel>Base Menu</SidebarGroupLabel>
           {SIDEBAR_BASE_MENU.map((menu) => (
-            <SidebarNavItem menu={menu} />
+            <SidebarNavItem key={menu?.to} menu={menu} />
           ))}
         </SidebarGroup>
         <SidebarGroup className="gap-1">
           <SidebarGroupLabel>Licensing</SidebarGroupLabel>
           {SIDEBAR_LICENSING_MENU.map((menu) => (
-            <SidebarNavItem menu={menu} />
+            <SidebarNavItem key={menu?.to} menu={menu} />
           ))}
         </SidebarGroup>
       </SidebarContent>

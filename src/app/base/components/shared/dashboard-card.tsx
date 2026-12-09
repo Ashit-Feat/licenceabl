@@ -9,7 +9,7 @@ import {
 
 export function DashboardCard({ data }: { data: DashboardCardTypes }) {
   return (
-    <div className="flex flex-col justify-between gap-6 rounded-xl border bg-sidebar p-4">
+    <div className="flex flex-col justify-between gap-6 rounded-xl bg-sidebar p-4">
       <div className="flex flex-col">
         <span className="text-xl font-semibold text-muted-foreground sm:text-2xl">
           {data?.value}

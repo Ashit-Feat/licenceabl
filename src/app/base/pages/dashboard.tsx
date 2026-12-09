@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { PageHeader } from "../components/shared/page-header"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
-import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react"
+import { ArrowCounterClockwiseIcon, LayoutIcon } from "@phosphor-icons/react"
 import { DashboardData, issuedLicences } from "@/temp/data"
 import { DashboardCard } from "../components/shared/dashboard-card"
 import { DataTable } from "../components/shared/data-table"
@@ -21,6 +21,7 @@ export function DashboardPage() {
         <PageHeader
           title="Dashboard"
           description="Get an overview of your licensing activity"
+          icon={<LayoutIcon />}
         />
         <Button variant="outline" size="icon-sm">
           <ArrowCounterClockwiseIcon />
@@ -28,7 +29,7 @@ export function DashboardPage() {
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {DashboardData?.cards?.map((card) => (
-          <DashboardCard data={card} />
+          <DashboardCard key={card?.lable} data={card} />
         ))}
       </div>
       <PageHeader

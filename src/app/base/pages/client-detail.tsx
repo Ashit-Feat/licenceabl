@@ -6,7 +6,7 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { PageHeader } from "../components/shared/page-header"
 import { ProductForm } from "../components/form/product-form"
 import { Button } from "@/components/ui/button"
-import { PencilSimpleIcon } from "@phosphor-icons/react"
+import { PencilSimpleIcon, UserIcon } from "@phosphor-icons/react"
 import { useParams } from "react-router-dom"
 
 export function ClientDetailPage() {
@@ -39,6 +39,7 @@ export function ClientDetailPage() {
         <PageHeader
           title={`Clients - ${id}`}
           description="Manage your clients and their licensing accounts."
+          icon={<UserIcon />}
         />
         <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">

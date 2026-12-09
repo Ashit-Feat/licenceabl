@@ -6,7 +6,7 @@ import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { Button } from "@/components/ui/button"
-import { PlusIcon } from "@phosphor-icons/react"
+import { HandDepositIcon, PlusIcon } from "@phosphor-icons/react"
 import { parseAsBoolean, useQueryState } from "nuqs"
 import { URL_QUERY_KEY } from "../const/url-query-key"
 import { IssuedLicenceForm } from "../components/form/issued-licence-form"
@@ -33,6 +33,7 @@ export function IssuedLicencesPage() {
         <PageHeader
           title="Issued Licences"
           description="View and manage all licence assigned to your clients."
+          icon={<HandDepositIcon />}
         />
         <IssuedLicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">

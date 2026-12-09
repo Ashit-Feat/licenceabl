@@ -15,13 +15,13 @@ export function PageHeader({
     <div className="flex w-full items-start justify-between gap-6">
       <div className="flex items-center gap-2">
         {icon && (
-          <div className="rounded-md bg-muted p-2">
-            <div className="opacity-70">{icon}</div>
+          <div className="items-center justify-center rounded-lg bg-muted p-2">
+            <div className="text-xl opacity-80 sm:text-2xl">{icon}</div>
           </div>
         )}
         <div className="flex flex-col">
           <h3
-            className="line-clamp-1 text-lg font-medium opacity-80"
+            className="line-clamp-1 text-base font-medium sm:text-lg"
             title={title}
           >
             {title}
@@ -29,7 +29,7 @@ export function PageHeader({
           {description && (
             <span
               title={description}
-              className="line-clamp-1 text-sm text-muted-foreground"
+              className="line-clamp-1 text-xs text-muted-foreground sm:text-sm"
             >
               {description}
             </span>

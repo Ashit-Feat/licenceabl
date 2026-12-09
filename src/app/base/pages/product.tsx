@@ -3,7 +3,7 @@ import { PageHeader } from "../components/shared/page-header"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
-import { PlusIcon } from "@phosphor-icons/react"
+import { PlusIcon, SquaresFourIcon } from "@phosphor-icons/react"
 import { DataTable } from "../components/shared/data-table"
 import { ProductColumns } from "../components/columns/product-columns"
 import { products } from "@/temp/data"
@@ -33,6 +33,7 @@ export function ProductPage() {
         <PageHeader
           title="Products"
           description="Manage the software and services available for licensing."
+          icon={<SquaresFourIcon />}
         />
         <ProductForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">

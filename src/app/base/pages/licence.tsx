@@ -3,7 +3,7 @@ import { PageHeader } from "../components/shared/page-header"
 import { PageWrapper } from "../components/shared/page-wrapper"
 import { BASE_ROUTE } from "../const/route"
 import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
-import { PlusIcon } from "@phosphor-icons/react"
+import { CreditCardIcon, PlusIcon } from "@phosphor-icons/react"
 import { DataTable } from "../components/shared/data-table"
 import { LicenceColumns } from "../components/columns/licence-columns"
 import { licences } from "@/temp/data"
@@ -33,6 +33,7 @@ export function LicencePage() {
         <PageHeader
           title="Licences"
           description="Generate, track, and manage all issued licence"
+          icon={<CreditCardIcon />}
         />
         <LicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
           <Button size="sm">
