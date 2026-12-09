@@ -1,6 +1,6 @@
 import {
   CreditCardIcon,
-  HandDepositIcon,
+  SealCheckIcon,
   LayoutIcon,
   SquaresFourIcon,
   UsersIcon,
@@ -35,6 +35,6 @@ export const SIDEBAR_LICENSING_MENU: SidebarMenuIteamType[] = [
   {
     name: "Issued Licences",
     to: BASE_ROUTE.issuedLicences,
-    icon: HandDepositIcon,
+    icon: SealCheckIcon,
   },
 ]

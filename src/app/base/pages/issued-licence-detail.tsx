@@ -10,10 +10,9 @@ import {
   CopyIcon,
   EnvelopeSimpleIcon,
   FactoryIcon,
-  HandDepositIcon,
+  SealCheckIcon,
   PackageIcon,
   PencilSimpleIcon,
-  SealCheckIcon,
 } from "@phosphor-icons/react"
 
 import { Button } from "@/components/ui/button"
@@ -520,7 +519,7 @@ export function IssuedLicenceDetailPage() {
             issuedLicence?.remark ||
             "View and manage all licence assigned to your clients."
           }
-          icon={<HandDepositIcon />}
+          icon={<SealCheckIcon />}
         />
         <div className="flex items-center gap-1">
           <Button variant="outline" size="icon-sm">

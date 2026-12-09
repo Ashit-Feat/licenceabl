@@ -8,7 +8,7 @@ import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 import { Button } from "@/components/ui/button"
 import {
   ArrowCounterClockwiseIcon,
-  HandDepositIcon,
+  SealCheckIcon,
   PlusIcon,
 } from "@phosphor-icons/react"
 import { parseAsBoolean, useQueryState } from "nuqs"
@@ -37,7 +37,7 @@ export function IssuedLicencesPage() {
         <PageHeader
           title="Issued Licences"
           description="View and manage all licence assigned to your clients."
-          icon={<HandDepositIcon />}
+          icon={<SealCheckIcon />}
         />
         <div className="flex items-center gap-1">
           <Button variant="outline" size="icon-sm">
