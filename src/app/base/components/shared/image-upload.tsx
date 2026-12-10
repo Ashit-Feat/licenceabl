@@ -46,7 +46,7 @@ export const ImageUpload = ({
       >
         {previewUrl ? (
           <img
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
             src={previewUrl}
             alt="Preview"
           />

@@ -9,7 +9,7 @@ export function TableLinkCard({
   description,
 }: {
   to: string
-  logo?: string
+  logo?: string | File
   title: string
   description?: string
 }) {
@@ -17,7 +17,10 @@ export function TableLinkCard({
     <Link to={to} className="group flex cursor-pointer items-center gap-2">
       {logo ? (
         <Avatar className="size-10 p-2">
-          <AvatarImage src={logo} className="object-contain" />
+          <AvatarImage
+            src={typeof logo == "string" ? logo : ""}
+            className="object-contain"
+          />
           <AvatarFallback>{funcTrunc(title, 1)?.toUpperCase()}</AvatarFallback>
         </Avatar>
       ) : null}
