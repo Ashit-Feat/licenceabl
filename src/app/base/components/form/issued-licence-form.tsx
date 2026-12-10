@@ -7,7 +7,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import type { ReactNode } from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import type {
   IssuedLicenceFormTypes,
   IssuedLicenceTypes,
@@ -82,7 +82,6 @@ export function IssuedLicenceForm({
     control,
     formState: { errors },
     reset,
-    setValue,
   } = useForm<IssuedLicenceFormTypes>({
     defaultValues: {
       name: issuedLicence?.name || "",
@@ -96,25 +95,6 @@ export function IssuedLicenceForm({
       status: issuedLicence?.status || "Active",
     },
   })
-
-  const watchLicenceId = useWatch({ control, name: "licenceId" })
-  const watchIssuedAt = useWatch({ control, name: "issuedAt" })
-
-  function handleDateAutoFill() {
-    if (!watchLicenceId || !watchIssuedAt) return
-    const selectedLicence = licences.find((l) => l.id === watchLicenceId)
-    if (!selectedLicence) return
-    const issueDate = new Date(watchIssuedAt)
-    if (isNaN(issueDate.getTime())) return
-    if (selectedLicence.billingCycle === "Monthly") {
-      issueDate.setMonth(issueDate.getMonth() + 1)
-    } else if (selectedLicence.billingCycle === "Yearly") {
-      issueDate.setFullYear(issueDate.getFullYear() + 1)
-    }
-    setValue("expiresAt", issueDate.toISOString().split("T")[0], {
-      shouldValidate: true,
-    })
-  }
 
   function submit(body: IssuedLicenceFormTypes) {
     const formData = new FormData()
@@ -258,11 +238,9 @@ export function IssuedLicenceForm({
                       LICENCE_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) => {
+                    onChange={(item: SearchSelectIteamType | null) =>
                       field.onChange(item?.value ?? "")
-                      // Auto-fill expiry when licence changes
-                      setTimeout(handleDateAutoFill, 0)
-                    }}
+                    }
                   />
                 )}
               />
@@ -281,7 +259,6 @@ export function IssuedLicenceForm({
                   type="date"
                   {...register("issuedAt", {
                     required: "Issue date is required.",
-                    onChange: () => setTimeout(handleDateAutoFill, 0),
                   })}
                 />
                 <FieldDescription>Date of issue.</FieldDescription>
