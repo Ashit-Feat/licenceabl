@@ -6,8 +6,8 @@ export type SidebarMenuIteamType = {
   icon: Icon
 }
 
-export type SearchSelectIteamType = {
-  value: string
+export type SearchSelectIteamType<T extends string = string> = {
+  value: T
   lable: string
   description?: string
   logo?: string

@@ -37,7 +37,7 @@ export const ClientColumns = columnHelper.columns([
         <TableLinkCard
           to={BASE_ROUTE.clientDetail(client.id)}
           title={client?.name}
-          description={client?.industry}
+          description={client?.email}
           logo={client.logo}
         />
       )
@@ -46,6 +46,12 @@ export const ClientColumns = columnHelper.columns([
   columnHelper.accessor("industry", {
     header: "Industry",
     cell: (info) => <span className="text-sm">{info.getValue()}</span>,
+  }),
+  columnHelper.accessor("phone", {
+    header: "Phone",
+    cell: (info) => (
+      <span className="text-sm text-muted-foreground">{info.getValue()}</span>
+    ),
   }),
   columnHelper.accessor("status", {
     header: "Status",

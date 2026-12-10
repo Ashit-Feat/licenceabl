@@ -12,4 +12,7 @@ export type IssuedLicenceTypes = {
   issuedAt: string
   expiresAt: string
   status: "Active" | "Expired" | "Revoked"
+  createdAt?: string
+  updatedAt?: string
+  updatedBy?: string
 }
