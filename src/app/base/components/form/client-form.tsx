@@ -72,7 +72,7 @@ export function ClientForm({
     const formData = new FormData()
     formData.append("name", body.name)
     formData.append("email", body.email)
-    formData.append("phone", body.phone)
+    formData.append("phone", body?.phone || "")
     formData.append("industry", body.industry)
     formData.append("status", body.status)
     if (body.logo instanceof File) {

@@ -1,7 +1,7 @@
 export type DashboardCardItemTypes = {
   id: string
   name: string
-  logo: string
+  logo: string | File
 }
 
 export type DashboardCardTypes = {

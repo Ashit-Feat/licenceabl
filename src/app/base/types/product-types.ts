@@ -9,3 +9,8 @@ export type ProductTypes = {
   updatedAt?: string
   updatedBy?: string
 }
+
+export type ProductFormType = Pick<
+  ProductTypes,
+  "name" | "logo" | "description" | "version" | "status"
+>

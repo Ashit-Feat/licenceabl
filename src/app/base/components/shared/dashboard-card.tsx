@@ -23,7 +23,10 @@ export function DashboardCard({ data }: { data: DashboardCardTypes }) {
             key={item?.id}
             title={item?.name}
           >
-            <AvatarImage src={item?.logo} alt={item?.name} />
+            <AvatarImage
+              src={typeof item?.logo == "string" ? item.logo : ""}
+              alt={item?.name}
+            />
             <AvatarFallback>{funcTrunc(item?.name, 1)}</AvatarFallback>
           </Avatar>
         ))}

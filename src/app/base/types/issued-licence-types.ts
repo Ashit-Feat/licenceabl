@@ -16,3 +16,12 @@ export type IssuedLicenceTypes = {
   updatedAt?: string
   updatedBy?: string
 }
+
+export type IssuedLicenceFormTypes = Pick<
+  IssuedLicenceTypes,
+  "name" | "remark" | "expiresAt" | "issuedAt" | "status"
+> & {
+  clientId: string
+  productId: string
+  licenceId: string
+}

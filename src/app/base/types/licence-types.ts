@@ -11,3 +11,14 @@ export type LicenceTypes = {
   updatedAt?: string
   updatedBy?: string
 }
+
+export type LicenceFormTypes = Pick<
+  LicenceTypes,
+  | "name"
+  | "logo"
+  | "description"
+  | "price"
+  | "billingCycle"
+  | "status"
+  | "features"
+>

@@ -3,7 +3,7 @@ export type ClientTypes = {
   name: string
   logo: string | File
   email: string
-  phone: string
+  phone?: string
   industry: string
   status: "Active" | "Inactive" | "Onboarding"
   createdAt?: string
