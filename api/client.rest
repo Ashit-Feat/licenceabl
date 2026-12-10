@@ -1,8 +1,15 @@
+@baseUrl = http://localhost:8000/api
+
 ###
-POST http://locahost:8000/api/client
+POST {{baseUrl}}/client
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "email": "",
+  "phone": "",
+  "industry": "",
+  "status": "",
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -13,10 +20,15 @@ Content-Type: application/json
  }
 
 ###
-PATCH  http://locahost:8000/api/client/:client-id
+PATCH  {{baseUrl}}/client/:client-id
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "email": "",
+  "phone": "",
+  "industry": "",
+  "status": "",
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -27,7 +39,7 @@ Content-Type: application/json
  }
 
 ###
-DELETE   http://locahost:8000/api/client/:client-id
+DELETE   {{baseUrl}}/client/:client-id
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -37,7 +49,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/client?...filters
+GET   {{baseUrl}}/client?...filters
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -51,7 +63,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/client/:client-id
+GET   {{baseUrl}}/client/:client-id
 Content-Type: application/json
 // response 
  statusCode: ...,

@@ -1,8 +1,14 @@
+@baseUrl = http://localhost:8000/api
+
 ###
-POST http://locahost:8000/api/product
+POST {{baseUrl}}/api/product
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "description": "",
+  "version": "",
+  "status": "",
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -13,10 +19,14 @@ Content-Type: application/json
  }
 
 ###
-PATCH  http://locahost:8000/api/product/:product-id
+PATCH  {{baseUrl}}/product/:product-id
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "description": "",
+  "version": "",
+  "status": "",
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -27,7 +37,7 @@ Content-Type: application/json
  }
 
 ###
-DELETE   http://locahost:8000/api/product/:product-id
+DELETE   {{baseUrl}}/product/:product-id
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -37,7 +47,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/product?...filters
+GET   {{baseUrl}}/product?...filters
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -51,7 +61,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/product/:product-id
+GET   {{baseUrl}}/product/:product-id
 Content-Type: application/json
 // response 
  statusCode: ...,

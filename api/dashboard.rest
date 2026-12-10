@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:8000/api
+
+###
+GET {{baseUrl}}/dashboard
+Content-Type: application/json
+
+// response 
+ statusCode: ...,
+ sucess: ...,
+ message: ...,
+ data : {
+    cards: ...
+    issuedLicences: ...
+    // recent issued top 8 to 10
+ }

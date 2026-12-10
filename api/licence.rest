@@ -1,8 +1,16 @@
+@baseUrl = http://localhost:8000/api
+
 ###
-POST http://locahost:8000/api/licence
+POST {{baseUrl}}/licence
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "description": "",
+  "price": 0,
+  "billingCycle": "",
+  "status": "",
+  "features": [],
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -13,10 +21,16 @@ Content-Type: application/json
  }
 
 ###
-PATCH  http://locahost:8000/api/licence/:licence-id
+PATCH  {{baseUrl}}/licence/:licence-id
 Content-Type: application/json
 {
-  ...body
+  "name": "",
+  "description": "",
+  "price": 0,
+  "billingCycle": "",
+  "status": "",
+  "features": [],
+  "logo": ""
 }
 // response 
  statusCode: ...,
@@ -27,7 +41,7 @@ Content-Type: application/json
  }
 
 ###
-DELETE   http://locahost:8000/api/licence/:licence-id
+DELETE   {{baseUrl}}/licence/:licence-id
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -37,7 +51,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/licence?...filters
+GET   {{baseUrl}}/licence?...filters
 Content-Type: application/json
 // response 
  statusCode: ...,
@@ -51,7 +65,7 @@ Content-Type: application/json
 
  
 ###
-GET   http://locahost:8000/api/licence/:licence-id
+GET   {{baseUrl}}/licence/:licence-id
 Content-Type: application/json
 // response 
  statusCode: ...,

@@ -1,5 +1,7 @@
+@baseUrl = http://localhost:8000/api
+
 ###
-POST http://locahost:8000/api/auth/signup
+POST {{baseUrl}}/auth/signup
 Content-Type: application/json
 {
   "name": "",
@@ -15,7 +17,7 @@ Content-Type: application/json
  }
 
 ###
-POST http://locahost:8000/api/auth/login
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 {
   "email": "",
@@ -34,7 +36,7 @@ Content-Type: application/json
 
 
 ###
-PATCH http://locahost:8000/api/auth/forgot-password
+PATCH {{baseUrl}}/auth/forgot-password
 Content-Type: application/json
 {
   "email": "",
@@ -48,7 +50,7 @@ Content-Type: application/json
  }
 
 ###
-POST http://locahost:8000/api/auth/verify-otp
+POST {{baseUrl}}/auth/verify-otp
 Content-Type: application/json
 {
   "email": "",
@@ -63,7 +65,7 @@ Content-Type: application/json
  }
 
 ###
-PATCH http://locahost:8000/api/auth/refresh
+PATCH {{baseUrl}}/auth/refresh
 Content-Type: application/json
 {
   "refreshToken":""
