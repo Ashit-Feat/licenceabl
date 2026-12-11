@@ -14,3 +14,19 @@ export type ProductFormType = Pick<
   ProductTypes,
   "name" | "logo" | "description" | "version" | "status"
 >
+
+export type CreateProductPayloadType = {
+  name: string
+  description: string
+  version: string
+  status: ProductTypes["status"]
+  logo?: File | string
+}
+
+export type UpdateProductPayloadType = {
+  name?: string
+  description?: string
+  version?: string
+  status?: ProductTypes["status"]
+  logo?: File | string
+}

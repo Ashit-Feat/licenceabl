@@ -1,5 +1,12 @@
 import type { Icon } from "@phosphor-icons/react"
 
+export type ResType<T> = {
+  statusCode: number
+  success: boolean
+  message: string
+  data: T
+}
+
 export type SidebarMenuIteamType = {
   name: string
   to: string

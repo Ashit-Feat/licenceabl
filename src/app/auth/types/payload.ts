@@ -9,12 +9,16 @@ export type LoginPayloadType = {
   password: string
 }
 
+export type ForgotPasswordPayloadType = {
+  email: string
+}
+
 export type VerifyOtpPayloadType = {
   email: string
   otp: string
 }
 
 export type UpdateUserPayloadType = {
-  name?:string,
+  name?: string
   logo?: File
 }

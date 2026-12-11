@@ -14,7 +14,7 @@ Content-Type: application/json
  statusCode: ...,
  sucess: ...,
  message: ...,
- data : {
+ data : {   
     product: ...
  }
 
