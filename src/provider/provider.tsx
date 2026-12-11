@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { ThemeProvider } from "./theme/theme-provider"
+import { TanstackProvider } from "./tanstack/tanstack-provider"
 import { BrowserRouter } from "react-router-dom"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { BreadcrumbProvider } from "@/app/base/provider/breadcrumb-provider"
@@ -10,9 +11,11 @@ export default function Provider({ children }: { children: ReactNode }) {
     <ThemeProvider>
       <BrowserRouter>
         <TooltipProvider>
-          <BreadcrumbProvider>
-            <NuqsAdapter>{children}</NuqsAdapter>
-          </BreadcrumbProvider>
+          <TanstackProvider>
+            <BreadcrumbProvider>
+              <NuqsAdapter>{children}</NuqsAdapter>s
+            </BreadcrumbProvider>
+          </TanstackProvider>
         </TooltipProvider>
       </BrowserRouter>
     </ThemeProvider>

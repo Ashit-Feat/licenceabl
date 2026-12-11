@@ -78,3 +78,19 @@ Content-Type: application/json
     accessToken: ...,
     refreshToken: ...
  }
+
+ 
+###
+PATCH {{baseUrl}}/auth/user
+Content-Type: application/json
+{
+  "name": "",
+  "logo": ""
+}
+// response 
+ statusCode: ...,
+ sucess: ...,
+ message: ...,
+ data : {
+    user: ...
+ }

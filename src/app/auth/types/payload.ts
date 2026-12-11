@@ -13,3 +13,8 @@ export type VerifyOtpPayloadType = {
   email: string
   otp: string
 }
+
+export type UpdateUserPayloadType = {
+  name?:string,
+  logo?: File
+}
