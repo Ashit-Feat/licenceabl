@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom"
+import { Navigate, Route, Routes } from "react-router-dom"
 import AuthLayout from "./auth/layout"
 import { AUTH_ROUTE } from "./auth/const/route"
 import BaseLayout from "./base/layout"
@@ -23,7 +23,13 @@ import {
 export default function AppRoute() {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to={BASE_ROUTE.base} replace />} />
+
       <Route element={<AuthLayout />}>
+        <Route
+          path={AUTH_ROUTE.base}
+          element={<Navigate to={AUTH_ROUTE.login} replace />}
+        />
         <Route
           path={AUTH_ROUTE.login}
           element={
@@ -132,6 +138,8 @@ export default function AppRoute() {
           }
         />
       </Route>
+
+      <Route path="*" element={<Navigate to={BASE_ROUTE.base} replace />} />
     </Routes>
   )
 }

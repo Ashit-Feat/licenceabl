@@ -89,7 +89,7 @@ Content-Type: application/json
 }
 // response 
  statusCode: ...,
- sucess: ...,
+ success: ...,
  message: ...,
  data : {
     user: ...

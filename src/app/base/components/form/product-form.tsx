@@ -18,30 +18,30 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import type { SearchSelectIteamType } from "../../types/comman"
+import type { SearchSelectItemType } from "../../types/common"
 import { SearchSelect } from "../shared/search-select"
 import { ImageUpload } from "../shared/image-upload"
 import { Textarea } from "@/components/ui/textarea"
 
-const STATUS_OPTIONS: SearchSelectIteamType<ProductTypes["status"]>[] = [
+const STATUS_OPTIONS: SearchSelectItemType<ProductTypes["status"]>[] = [
   {
     value: "Active",
-    lable: "Active",
+    label: "Active",
     description: "Product is active.",
   },
   {
     value: "Archived",
-    lable: "Archived",
+    label: "Archived",
     description: "Product is archived.",
   },
   {
     value: "Stopped",
-    lable: "Stopped",
+    label: "Stopped",
     description: "Product has been stopped.",
   },
   {
     value: "Development",
-    lable: "Development",
+    label: "Development",
     description: "Product is in development.",
   },
 ]
@@ -213,7 +213,7 @@ export function ProductForm({
                       STATUS_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />

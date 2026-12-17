@@ -30,7 +30,7 @@ export function VerifyOtpForm({
         </div>
         <Field>
           <FieldLabel htmlFor="otp">OTP</FieldLabel>
-          <InputOTP id="digits-only" maxLength={6} pattern={REGEXP_ONLY_DIGITS}>
+          <InputOTP id="otp" maxLength={6} pattern={REGEXP_ONLY_DIGITS}>
             <InputOTPGroup className="w-full justify-between">
               <InputOTPSlot className="size-12 rounded-lg border" index={0} />
               <InputOTPSlot className="size-12 rounded-lg border" index={1} />

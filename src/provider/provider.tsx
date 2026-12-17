@@ -3,8 +3,7 @@ import { ThemeProvider } from "./theme/theme-provider"
 import { TanstackProvider } from "./tanstack/tanstack-provider"
 import { BrowserRouter } from "react-router-dom"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { BreadcrumbProvider } from "@/app/base/provider/breadcrumb-provider"
-import { NuqsAdapter } from "nuqs/adapters/react"
+import { NuqsAdapter } from "nuqs/adapters/react-router/v7"
 
 export default function Provider({ children }: { children: ReactNode }) {
   return (
@@ -12,9 +11,7 @@ export default function Provider({ children }: { children: ReactNode }) {
       <BrowserRouter>
         <TooltipProvider>
           <TanstackProvider>
-            <BreadcrumbProvider>
-              <NuqsAdapter>{children}</NuqsAdapter>s
-            </BreadcrumbProvider>
+            <NuqsAdapter>{children}</NuqsAdapter>
           </TanstackProvider>
         </TooltipProvider>
       </BrowserRouter>

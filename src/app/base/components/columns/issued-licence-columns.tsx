@@ -73,7 +73,7 @@ export const issuedLicenceColumns = columnHelper.columns([
     },
   }),
   columnHelper.accessor("licence", {
-    header: "Licence",
+    header: "License",
     cell: (info) => {
       const licence = info.row?.original.licence
       return (

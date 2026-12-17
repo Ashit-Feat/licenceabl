@@ -27,7 +27,7 @@ export function LicencePage() {
       href: BASE_ROUTE.base,
     },
     {
-      label: "Licence",
+      label: "Licenses",
     },
   ])
 
@@ -35,8 +35,8 @@ export function LicencePage() {
     <PageWrapper>
       <div className="flex items-center justify-between gap-4">
         <PageHeader
-          title="Licences"
-          description="Generate, track, and manage all issued licence"
+          title="Licenses"
+          description="Generate, track, and manage all issued licenses."
           icon={<CreditCardIcon />}
         />
         <div className="flex items-center gap-1">
@@ -45,7 +45,7 @@ export function LicencePage() {
           </Button>
           <LicenceForm open={showFormSheet} onOpenChange={setShowFormSheet}>
             <Button size="sm">
-              <PlusIcon /> Licence
+              <PlusIcon /> License
             </Button>
           </LicenceForm>
         </div>

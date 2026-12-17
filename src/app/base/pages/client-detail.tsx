@@ -30,7 +30,7 @@ export function ClientDetailPage() {
     },
     {
       label: "Clients",
-      href: BASE_ROUTE.product,
+      href: BASE_ROUTE.client,
     },
     {
       label: id || "",

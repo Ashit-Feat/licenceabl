@@ -27,7 +27,7 @@ export function IssuedLicencesPage() {
       href: BASE_ROUTE.base,
     },
     {
-      label: "Issued Licences",
+      label: "Issued Licenses",
     },
   ])
 
@@ -35,8 +35,8 @@ export function IssuedLicencesPage() {
     <PageWrapper>
       <div className="flex items-center justify-between gap-4">
         <PageHeader
-          title="Issued Licences"
-          description="View and manage all licence assigned to your clients."
+          title="Issued Licenses"
+          description="View and manage all licenses assigned to your clients."
           icon={<SealCheckIcon />}
         />
         <div className="flex items-center gap-1">
@@ -48,7 +48,7 @@ export function IssuedLicencesPage() {
             onOpenChange={setShowFormSheet}
           >
             <Button size="sm">
-              <PlusIcon /> Issue Licence
+              <PlusIcon /> Issue License
             </Button>
           </IssuedLicenceForm>
         </div>

@@ -20,7 +20,7 @@ export function useProductCreate() {
       return f({
         endpoint: productEndpoint.create,
         method: "POST",
-        body,
+        body: formData,
       })
     },
     onSuccess: () => {

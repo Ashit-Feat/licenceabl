@@ -14,7 +14,7 @@ export function DashboardCard({ data }: { data: DashboardCardTypes }) {
         <span className="text-xl font-semibold text-muted-foreground sm:text-2xl">
           {data?.value}
         </span>
-        <span className="text-sm font-medium sm:text-base">{data.lable}</span>
+        <span className="text-sm font-medium sm:text-base">{data.label}</span>
       </div>
       <AvatarGroup>
         {data?.items?.map((item) => (

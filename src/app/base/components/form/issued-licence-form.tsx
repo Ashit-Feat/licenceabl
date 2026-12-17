@@ -21,47 +21,47 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import type { SearchSelectIteamType } from "../../types/comman"
+import type { SearchSelectItemType } from "../../types/common"
 import { SearchSelect } from "../shared/search-select"
 import { Textarea } from "@/components/ui/textarea"
 import { clients, products, licences } from "@/temp/data"
 
-const CLIENT_OPTIONS: SearchSelectIteamType<string>[] = clients.map((c) => ({
+const CLIENT_OPTIONS: SearchSelectItemType<string>[] = clients.map((c) => ({
   value: c.id,
-  lable: c.name,
+  label: c.name,
   description: c.industry,
   logo: typeof c.logo == "string" ? c.logo : "",
 }))
 
-const PRODUCT_OPTIONS: SearchSelectIteamType<string>[] = products.map((p) => ({
+const PRODUCT_OPTIONS: SearchSelectItemType<string>[] = products.map((p) => ({
   value: p.id,
-  lable: p.name,
+  label: p.name,
   description: `v${p.version.replace("v", "")}`,
   logo: typeof p.logo == "string" ? p.logo : "",
 }))
 
-const LICENCE_OPTIONS: SearchSelectIteamType<string>[] = licences.map((l) => ({
+const LICENCE_OPTIONS: SearchSelectItemType<string>[] = licences.map((l) => ({
   value: l.id,
-  lable: l.name,
+  label: l.name,
   description: `${l.billingCycle} - $${l.price}`,
   logo: typeof l.logo == "string" ? l.logo : "",
 }))
 
-const STATUS_OPTIONS: SearchSelectIteamType<IssuedLicenceTypes["status"]>[] = [
+const STATUS_OPTIONS: SearchSelectItemType<IssuedLicenceTypes["status"]>[] = [
   {
     value: "Active",
-    lable: "Active",
-    description: "Licence is currently active.",
+    label: "Active",
+    description: "License is currently active.",
   },
   {
     value: "Expired",
-    lable: "Expired",
-    description: "Licence has expired.",
+    label: "Expired",
+    description: "License has expired.",
   },
   {
     value: "Revoked",
-    lable: "Revoked",
-    description: "Licence has been revoked.",
+    label: "Revoked",
+    description: "License has been revoked.",
   },
 ]
 
@@ -135,12 +135,12 @@ export function IssuedLicenceForm({
       <SheetContent>
         <SheetHeader>
           <SheetTitle>
-            {issuedLicence ? "Edit Issued Licence" : "Issue Licence"}
+            {issuedLicence ? "Edit Issued License" : "Issue License"}
           </SheetTitle>
           <SheetDescription>
             {issuedLicence
-              ? "Update the issued licence details below."
-              : "Fill in the details to issue a new licence."}
+              ? "Update the issued license details below."
+              : "Fill in the details to issue a new license."}
           </SheetDescription>
         </SheetHeader>
 
@@ -155,13 +155,13 @@ export function IssuedLicenceForm({
                 autoFocus
                 className="h-10"
                 id="name"
-                placeholder="licence name . . ."
+                placeholder="license name . . ."
                 {...register("name", {
                   required: "Name is required.",
                 })}
               />
               <FieldDescription>
-                Reference name for this issued licence.
+                Reference name for this issued license.
               </FieldDescription>
               {errors?.name && errors.name.message && (
                 <FieldError errors={[errors.name]} />
@@ -182,14 +182,14 @@ export function IssuedLicenceForm({
                       CLIENT_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
                 )}
               />
               <FieldDescription>
-                Select the client this licence is for.
+                Select the client this license is for.
               </FieldDescription>
               {errors?.clientId && errors.clientId.message && (
                 <FieldError errors={[errors.clientId]} />
@@ -210,7 +210,7 @@ export function IssuedLicenceForm({
                       PRODUCT_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
@@ -225,11 +225,11 @@ export function IssuedLicenceForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="licenceId">Licence Plan</FieldLabel>
+              <FieldLabel htmlFor="licenceId">License Plan</FieldLabel>
               <Controller
                 control={control}
                 name="licenceId"
-                rules={{ required: "Licence plan is required." }}
+                rules={{ required: "License plan is required." }}
                 render={({ field }) => (
                   <SearchSelect
                     className="h-10 w-full"
@@ -238,13 +238,13 @@ export function IssuedLicenceForm({
                       LICENCE_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
                 )}
               />
-              <FieldDescription>Select the licence tier.</FieldDescription>
+              <FieldDescription>Select the license tier.</FieldDescription>
               {errors?.licenceId && errors.licenceId.message && (
                 <FieldError errors={[errors.licenceId]} />
               )}
@@ -298,14 +298,14 @@ export function IssuedLicenceForm({
                       STATUS_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
                 )}
               />
               <FieldDescription>
-                Current issued licence status.
+                Current issued license status.
               </FieldDescription>
               {errors?.status && errors.status.message && (
                 <FieldError errors={[errors.status]} />
@@ -335,7 +335,7 @@ export function IssuedLicenceForm({
               Cancel
             </Button>
             <Button type="submit">
-              {issuedLicence ? "Save changes" : "Issue Licence"}
+              {issuedLicence ? "Save changes" : "Issue License"}
             </Button>
           </div>
         </form>

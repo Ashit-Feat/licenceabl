@@ -29,8 +29,8 @@ export function LicenceDetailPage() {
       href: BASE_ROUTE.base,
     },
     {
-      label: "Licences",
-      href: BASE_ROUTE.product,
+      label: "Licenses",
+      href: BASE_ROUTE.licence,
     },
     {
       label: id || "",
@@ -41,8 +41,8 @@ export function LicenceDetailPage() {
     <PageWrapper>
       <div className="flex items-center justify-between gap-4">
         <PageHeader
-          title={`Licences - ${id}`}
-          description="Generate, track, and manage all issued licence"
+          title={`Licenses - ${id}`}
+          description="Generate, track, and manage all issued licenses."
           icon={<CreditCardIcon />}
         />
         <div className="flex items-center gap-1">

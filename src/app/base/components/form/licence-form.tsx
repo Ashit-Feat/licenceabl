@@ -18,37 +18,37 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import type { SearchSelectIteamType } from "../../types/comman"
+import type { SearchSelectItemType } from "../../types/common"
 import { SearchSelect } from "../shared/search-select"
 import { ImageUpload } from "../shared/image-upload"
 import { Textarea } from "@/components/ui/textarea"
 import { XIcon } from "@phosphor-icons/react"
 
-const BILLING_CYCLE_OPTIONS: SearchSelectIteamType<
+const BILLING_CYCLE_OPTIONS: SearchSelectItemType<
   LicenceTypes["billingCycle"]
 >[] = [
   {
     value: "Monthly",
-    lable: "Monthly",
+    label: "Monthly",
     description: "Billed every month.",
   },
   {
     value: "Yearly",
-    lable: "Yearly",
+    label: "Yearly",
     description: "Billed once a year.",
   },
 ]
 
-const STATUS_OPTIONS: SearchSelectIteamType<LicenceTypes["status"]>[] = [
+const STATUS_OPTIONS: SearchSelectItemType<LicenceTypes["status"]>[] = [
   {
     value: "Active",
-    lable: "Active",
-    description: "Licence is active.",
+    label: "Active",
+    description: "License is active.",
   },
   {
     value: "Inactive",
-    lable: "Inactive",
-    description: "Licence is inactive.",
+    label: "Inactive",
+    description: "License is inactive.",
   },
 ]
 
@@ -139,11 +139,11 @@ export function LicenceForm({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{licence ? "Edit Licence" : "Create Licence"}</SheetTitle>
+          <SheetTitle>{licence ? "Edit License" : "Create License"}</SheetTitle>
           <SheetDescription>
             {licence
-              ? "Update the licence details below."
-              : "Fill in the details to add a new licence."}
+              ? "Update the license details below."
+              : "Fill in the details to add a new license."}
           </SheetDescription>
         </SheetHeader>
 
@@ -158,12 +158,12 @@ export function LicenceForm({
                 autoFocus
                 className="h-10"
                 id="name"
-                placeholder="licence name . . ."
+                placeholder="license name . . ."
                 {...register("name", {
                   required: "Name is required.",
                 })}
               />
-              <FieldDescription>Licence or plan name.</FieldDescription>
+              <FieldDescription>License or plan name.</FieldDescription>
               {errors?.name && errors.name.message && (
                 <FieldError errors={[errors.name]} />
               )}
@@ -190,7 +190,7 @@ export function LicenceForm({
                 )}
               />
               <FieldDescription>
-                Upload a logo for the licence.
+                Upload a logo for the license.
               </FieldDescription>
               {errors?.logo && errors.logo.message && (
                 <FieldError errors={[errors.logo]} />
@@ -201,13 +201,13 @@ export function LicenceForm({
               <FieldLabel htmlFor="description">Description</FieldLabel>
               <Textarea
                 id="description"
-                placeholder="Describe the licence . . ."
+                placeholder="Describe the license . . ."
                 {...register("description", {
                   required: "Description is required.",
                 })}
               />
               <FieldDescription>
-                Short description of the licence.
+                Short description of the license.
               </FieldDescription>
               {errors?.description && errors.description.message && (
                 <FieldError errors={[errors.description]} />
@@ -232,7 +232,7 @@ export function LicenceForm({
                   },
                 })}
               />
-              <FieldDescription>Licence price amount.</FieldDescription>
+              <FieldDescription>License price amount.</FieldDescription>
               {errors?.price && errors.price.message && (
                 <FieldError errors={[errors.price]} />
               )}
@@ -253,14 +253,14 @@ export function LicenceForm({
                         (o) => o.value === field.value
                       ) ?? null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
                 )}
               />
               <FieldDescription>
-                How often the licence is billed.
+                How often the license is billed.
               </FieldDescription>
               {errors?.billingCycle && errors.billingCycle.message && (
                 <FieldError errors={[errors.billingCycle]} />
@@ -281,13 +281,13 @@ export function LicenceForm({
                       STATUS_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />
                 )}
               />
-              <FieldDescription>Current licence status.</FieldDescription>
+              <FieldDescription>Current license status.</FieldDescription>
               {errors?.status && errors.status.message && (
                 <FieldError errors={[errors.status]} />
               )}
@@ -335,7 +335,7 @@ export function LicenceForm({
                 </ul>
               )}
               <FieldDescription>
-                Add features included in this licence.
+                Add features included in this license.
               </FieldDescription>
               {errors?.features && errors.features.message && (
                 <FieldError errors={[errors.features]} />

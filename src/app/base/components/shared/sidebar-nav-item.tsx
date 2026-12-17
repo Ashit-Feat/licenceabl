@@ -2,9 +2,9 @@ import { NavLink } from "react-router-dom"
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { cn } from "cn"
 import { useIsPathActive } from "../../hook/use-is-path-active"
-import type { SidebarMenuIteamType } from "../../types/comman"
+import type { SidebarMenuItemType } from "../../types/common"
 
-export function SidebarNavItem({ menu }: { menu: SidebarMenuIteamType }) {
+export function SidebarNavItem({ menu }: { menu: SidebarMenuItemType }) {
   const isActive = useIsPathActive(menu.to)
 
   return (

@@ -18,24 +18,24 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import type { SearchSelectIteamType } from "../../types/comman"
+import type { SearchSelectItemType } from "../../types/common"
 import { SearchSelect } from "../shared/search-select"
 import { ImageUpload } from "../shared/image-upload"
 
-const STATUS_OPTIONS: SearchSelectIteamType<ClientTypes["status"]>[] = [
+const STATUS_OPTIONS: SearchSelectItemType<ClientTypes["status"]>[] = [
   {
     value: "Active",
-    lable: "Active",
+    label: "Active",
     description: "Client is active.",
   },
   {
     value: "Inactive",
-    lable: "Inactive",
+    label: "Inactive",
     description: "Client is inactive.",
   },
   {
     value: "Onboarding",
-    lable: "Onboarding",
+    label: "Onboarding",
     description: "Client is being onboarded.",
   },
 ]
@@ -222,7 +222,7 @@ export function ClientForm({
                       STATUS_OPTIONS.find((o) => o.value === field.value) ??
                       null
                     }
-                    onChange={(item: SearchSelectIteamType | null) =>
+                    onChange={(item: SearchSelectItemType | null) =>
                       field.onChange(item?.value ?? "")
                     }
                   />

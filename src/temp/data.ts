@@ -35,7 +35,7 @@ export const products: ProductTypes[] = [
     id: "4",
     name: "Licenceabl",
     logo: "http://localhost:3000/product-icon/licenceabl.svg",
-    description: "Issue, renew and track client licences in one place.",
+    description: "Issue, renew and track client licenses in one place.",
     version: "v1.0.0",
     status: "Development",
   },
@@ -1082,7 +1082,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
 export const DashboardData: DashboardTypes = {
   cards: [
     {
-      lable: "Products",
+      label: "Products",
       value: products.length.toString(),
       items: products.slice(0, 4).map((product) => ({
         id: product.id,
@@ -1091,7 +1091,7 @@ export const DashboardData: DashboardTypes = {
       })),
     },
     {
-      lable: "Clients",
+      label: "Clients",
       value: clients.length.toString(),
       items: clients.slice(0, 4).map((client) => ({
         id: client.id,
@@ -1100,7 +1100,7 @@ export const DashboardData: DashboardTypes = {
       })),
     },
     {
-      lable: "Licences",
+      label: "Licenses",
       value: licences.length.toString(),
       items: licences.slice(0, 4).map((licence) => ({
         id: licence.id,
@@ -1109,7 +1109,7 @@ export const DashboardData: DashboardTypes = {
       })),
     },
     {
-      lable: "Issued Licences",
+      label: "Issued Licenses",
       value: issuedLicences.length.toString(),
       items: issuedLicences.slice(0, 4).map((issued) => ({
         id: issued.id,

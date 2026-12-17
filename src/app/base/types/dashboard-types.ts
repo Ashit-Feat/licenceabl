@@ -5,7 +5,7 @@ export type DashboardCardItemTypes = {
 }
 
 export type DashboardCardTypes = {
-  lable: string
+  label: string
   value: string
   items: DashboardCardItemTypes[]
 }

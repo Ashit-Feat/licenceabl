@@ -492,7 +492,7 @@ export function IssuedLicenceDetailPage() {
 
   useSetBreadcrumb([
     { label: "Dashboard", href: BASE_ROUTE.base },
-    { label: "Issued Licences", href: BASE_ROUTE.issuedLicences },
+    { label: "Issued Licenses", href: BASE_ROUTE.issuedLicences },
     { label: id || "" },
   ])
 
@@ -514,10 +514,10 @@ export function IssuedLicenceDetailPage() {
 
       <div className="flex items-center justify-between gap-4">
         <PageHeader
-          title={issuedLicence?.name || "Issued Licences "}
+          title={issuedLicence?.name || "Issued Licenses"}
           description={
             issuedLicence?.remark ||
-            "View and manage all licence assigned to your clients."
+            "View and manage all licenses assigned to your clients."
           }
           icon={<SealCheckIcon />}
         />
@@ -540,7 +540,7 @@ export function IssuedLicenceDetailPage() {
         <NoData />
       ) : (
         <div className="mt-6 space-y-8">
-          <section aria-label="Licence relationship">
+          <section aria-label="License relationship">
             <div className="flex flex-col items-stretch lg:flex-row lg:items-center">
               <TreeNode
                 kind="client"
@@ -568,7 +568,7 @@ export function IssuedLicenceDetailPage() {
               <Connector note="on the plan" delay={700} />
               <TreeNode
                 kind="licence"
-                label="licence"
+                label="license"
                 title={issuedLicence.licence.name}
                 meta={`${fmtMoney(issuedLicence.licence.price)} / ${issuedLicence.licence.billingCycle?.toLowerCase() ?? "cycle"}`}
                 logo={issuedLicence.licence.logo}

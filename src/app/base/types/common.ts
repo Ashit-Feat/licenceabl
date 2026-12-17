@@ -7,15 +7,15 @@ export type ResType<T> = {
   data: T
 }
 
-export type SidebarMenuIteamType = {
+export type SidebarMenuItemType = {
   name: string
   to: string
   icon: Icon
 }
 
-export type SearchSelectIteamType<T extends string = string> = {
+export type SearchSelectItemType<T extends string = string> = {
   value: T
-  lable: string
+  label: string
   description?: string
   logo?: string
 }

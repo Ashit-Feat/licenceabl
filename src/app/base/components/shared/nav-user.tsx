@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { AUTH_ROUTE } from "@/app/auth/const/route"
 import {
   DotsThreeOutlineVerticalIcon,
   SignOutIcon,
@@ -79,7 +80,7 @@ export function NavUser({
               <DropdownMenuItem
                 variant="destructive"
                 onClick={() => {
-                  window.location.href = "/auth/login"
+                  window.location.href = AUTH_ROUTE.login
                 }}
               >
                 <SignOutIcon />

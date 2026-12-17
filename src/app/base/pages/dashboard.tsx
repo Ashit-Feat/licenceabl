@@ -31,7 +31,7 @@ export function DashboardPage() {
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {DashboardData?.cards?.map((card) => (
-          <DashboardCard key={card?.lable} data={card} />
+          <DashboardCard key={card?.label} data={card} />
         ))}
       </div>
       <PageHeader

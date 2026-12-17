@@ -28,7 +28,7 @@ const statusColors: Record<LicenceTypes["status"], string> = {
 
 export const LicenceColumns = columnHelper.columns([
   columnHelper.accessor("name", {
-    header: "Licence",
+    header: "License",
     cell: (info) => {
       const licence = info.row?.original
       return (
