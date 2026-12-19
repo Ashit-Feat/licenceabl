@@ -1,10 +1,38 @@
+import { AUTH_ROUTE } from "@/app/auth/const/route"
+import { useAuth } from "@/app/auth/hook/use-auth"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { Spinner } from "@/components/ui/spinner"
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { AppSidebar } from "./components/navigation/app-sidebar"
-import { Outlet } from "react-router-dom"
 import { AppTopbar } from "./components/navigation/app-topbar"
 import { BreadcrumbProvider } from "./provider/breadcrumb-provider"
 
 export default function BaseLayout() {
+  const { authPhase } = useAuth()
+  const location = useLocation()
+
+  if (authPhase === "loading") {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spinner className="size-6" />
+      </div>
+    )
+  }
+
+  if (authPhase === "unauthenticated") {
+    return (
+      <Navigate to={AUTH_ROUTE.login} state={{ from: location }} replace />
+    )
+  }
+
+  if (authPhase === "mfa_pending") {
+    return <Navigate to={AUTH_ROUTE.mfaVerify} replace />
+  }
+
+  if (authPhase === "password_change_required") {
+    return <Navigate to={AUTH_ROUTE.changePassword} replace />
+  }
+
   return (
     <BreadcrumbProvider>
       <SidebarProvider>

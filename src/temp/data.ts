@@ -8,7 +8,7 @@ export const products: ProductTypes[] = [
   {
     id: "1",
     name: "Actionabl",
-    logo: "http://localhost:3000/product-icon/actionabl.svg",
+    logo: "/product-icon/actionabl.svg",
     description:
       "Workflow automation and task management suite for operations teams.",
     version: "v2.4.0",
@@ -17,7 +17,7 @@ export const products: ProductTypes[] = [
   {
     id: "2",
     name: "Agentabl",
-    logo: "http://localhost:3000/product-icon/agentabl.svg",
+    logo: "/product-icon/agentabl.svg",
     description: "AI-powered customer support agent platform.",
     version: "v1.8.2",
     status: "Development",
@@ -25,7 +25,7 @@ export const products: ProductTypes[] = [
   {
     id: "3",
     name: "Tenderabl",
-    logo: "http://localhost:3000/product-icon/tenderabl.svg",
+    logo: "/product-icon/tenderabl.svg",
     description:
       "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
     version: "v1.0.0",
@@ -34,7 +34,7 @@ export const products: ProductTypes[] = [
   {
     id: "4",
     name: "Licenceabl",
-    logo: "http://localhost:3000/product-icon/licenceabl.svg",
+    logo: "/product-icon/licenceabl.svg",
     description: "Issue, renew and track client licenses in one place.",
     version: "v1.0.0",
     status: "Development",
@@ -45,7 +45,7 @@ export const clients: ClientTypes[] = [
   {
     id: "1",
     name: "Acme Logistics",
-    logo: "http://localhost:3000/client-icon/acme.svg",
+    logo: "/client-icon/acme.svg",
     email: "ops@acmelogistics.com",
     phone: "+91 98765 43210",
     industry: "Logistics",
@@ -54,7 +54,7 @@ export const clients: ClientTypes[] = [
   {
     id: "3",
     name: "Globex Corporation",
-    logo: "http://localhost:3000/client-icon/globex.svg",
+    logo: "/client-icon/globex.svg",
     email: "it@globex.com",
     phone: "+91 91234 56789",
     industry: "Manufacturing",
@@ -63,7 +63,7 @@ export const clients: ClientTypes[] = [
   {
     id: "2",
     name: "Northwind Traders",
-    logo: "http://localhost:3000/client-icon/northwind.svg",
+    logo: "/client-icon/northwind.svg",
     email: "hello@northwind.io",
     phone: "+91 99887 76655",
     industry: "Retail",
@@ -72,7 +72,7 @@ export const clients: ClientTypes[] = [
   {
     id: "4",
     name: "Initech Solutions",
-    logo: "http://localhost:3000/client-icon/initech.svg",
+    logo: "/client-icon/initech.svg",
     email: "support@initech.com",
     phone: "+91 90012 34567",
     industry: "Software",
@@ -84,7 +84,7 @@ export const licences: LicenceTypes[] = [
   {
     id: "1",
     name: "Starter",
-    logo: "http://localhost:3000/licence-icon/starter.svg",
+    logo: "/licence-icon/starter.svg",
     description: "For individuals and small teams getting started.",
     price: 290,
     billingCycle: "Monthly",
@@ -94,7 +94,7 @@ export const licences: LicenceTypes[] = [
   {
     id: "2",
     name: "Pro",
-    logo: "http://localhost:3000/licence-icon/pro.svg",
+    logo: "/licence-icon/pro.svg",
     description: "For growing teams that need more power and automation.",
     price: 680,
     billingCycle: "Monthly",
@@ -109,7 +109,7 @@ export const licences: LicenceTypes[] = [
   {
     id: "3",
     name: "Business",
-    logo: "http://localhost:3000/licence-icon/business.svg",
+    logo: "/licence-icon/business.svg",
     description: "For organisations that need collaboration and control.",
     price: 2490,
     billingCycle: "Yearly",
@@ -125,7 +125,7 @@ export const licences: LicenceTypes[] = [
   {
     id: "4",
     name: "Enterprise",
-    logo: "http://localhost:3000/licence-icon/enterprise.svg",
+    logo: "/licence-icon/enterprise.svg",
     description: "Custom scale, security and support for large companies.",
     price: 2980,
     billingCycle: "Yearly",
@@ -148,7 +148,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -156,7 +156,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -165,7 +165,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "4",
       name: "Enterprise",
-      logo: "http://localhost:3000/licence-icon/enterprise.svg",
+      logo: "/licence-icon/enterprise.svg",
       description: "Custom scale, security and support for large companies.",
       price: 499,
       billingCycle: "Yearly",
@@ -189,7 +189,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -197,7 +197,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -206,7 +206,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -230,7 +230,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -238,7 +238,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -246,7 +246,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -270,7 +270,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -278,7 +278,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -287,7 +287,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -310,7 +310,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -318,7 +318,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -327,7 +327,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",
@@ -344,7 +344,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -352,7 +352,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -361,7 +361,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -386,7 +386,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -394,7 +394,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -402,7 +402,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -425,7 +425,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -433,7 +433,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -442,7 +442,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",
@@ -460,7 +460,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -468,7 +468,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -477,7 +477,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "4",
       name: "Enterprise",
-      logo: "http://localhost:3000/licence-icon/enterprise.svg",
+      logo: "/licence-icon/enterprise.svg",
       description: "Custom scale, security and support for large companies.",
       price: 499,
       billingCycle: "Yearly",
@@ -501,7 +501,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -509,7 +509,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -518,7 +518,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -542,7 +542,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -550,7 +550,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -558,7 +558,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -582,7 +582,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -590,7 +590,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -599,7 +599,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -622,7 +622,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -630,7 +630,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -639,7 +639,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",
@@ -656,7 +656,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -664,7 +664,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -673,7 +673,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -698,7 +698,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -706,7 +706,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -714,7 +714,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -737,7 +737,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -745,7 +745,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -754,7 +754,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",
@@ -772,7 +772,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -780,7 +780,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -789,7 +789,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "4",
       name: "Enterprise",
-      logo: "http://localhost:3000/licence-icon/enterprise.svg",
+      logo: "/licence-icon/enterprise.svg",
       description: "Custom scale, security and support for large companies.",
       price: 499,
       billingCycle: "Yearly",
@@ -813,7 +813,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "1",
       name: "Acme Logistics",
-      logo: "http://localhost:3000/client-icon/acme.svg",
+      logo: "/client-icon/acme.svg",
       email: "ops@acmelogistics.com",
       industry: "Logistics",
       status: "Active",
@@ -821,7 +821,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -830,7 +830,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -854,7 +854,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -862,7 +862,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -870,7 +870,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -894,7 +894,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "2",
       name: "Northwind Traders",
-      logo: "http://localhost:3000/client-icon/northwind.svg",
+      logo: "/client-icon/northwind.svg",
       email: "hello@northwind.io",
       industry: "Retail",
       status: "Active",
@@ -902,7 +902,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -911,7 +911,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -934,7 +934,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -942,7 +942,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "3",
       name: "Tenderabl",
-      logo: "http://localhost:3000/product-icon/tenderabl.svg",
+      logo: "/product-icon/tenderabl.svg",
       description:
         "Prepare tenders, evaluate bids, manage approvals and track progress in one workspace.",
       version: "v1.0.0",
@@ -951,7 +951,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",
@@ -968,7 +968,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "3",
       name: "Globex Corporation",
-      logo: "http://localhost:3000/client-icon/globex.svg",
+      logo: "/client-icon/globex.svg",
       email: "it@globex.com",
       industry: "Manufacturing",
       status: "Onboarding",
@@ -976,7 +976,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -985,7 +985,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "3",
       name: "Business",
-      logo: "http://localhost:3000/licence-icon/business.svg",
+      logo: "/licence-icon/business.svg",
       description: "For organisations that need collaboration and control.",
       price: 289,
       billingCycle: "Yearly",
@@ -1010,7 +1010,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -1018,7 +1018,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "2",
       name: "Agentabl",
-      logo: "http://localhost:3000/product-icon/agentabl.svg",
+      logo: "/product-icon/agentabl.svg",
       description: "AI-powered customer support agent platform.",
       version: "v1.8.2",
       status: "Development",
@@ -1026,7 +1026,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "2",
       name: "Pro",
-      logo: "http://localhost:3000/licence-icon/pro.svg",
+      logo: "/licence-icon/pro.svg",
       description: "For growing teams that need more power and automation.",
       price: 129,
       billingCycle: "Monthly",
@@ -1049,7 +1049,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     client: {
       id: "4",
       name: "Initech Solutions",
-      logo: "http://localhost:3000/client-icon/initech.svg",
+      logo: "/client-icon/initech.svg",
       email: "support@initech.com",
       industry: "Software",
       status: "Inactive",
@@ -1057,7 +1057,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     product: {
       id: "1",
       name: "Actionabl",
-      logo: "http://localhost:3000/product-icon/actionabl.svg",
+      logo: "/product-icon/actionabl.svg",
       description:
         "Workflow automation and task management suite for operations teams.",
       version: "v2.4.0",
@@ -1066,7 +1066,7 @@ export const issuedLicences: IssuedLicenceTypes[] = [
     licence: {
       id: "1",
       name: "Starter",
-      logo: "http://localhost:3000/licence-icon/starter.svg",
+      logo: "/licence-icon/starter.svg",
       description: "For individuals and small teams getting started.",
       price: 79,
       billingCycle: "Monthly",

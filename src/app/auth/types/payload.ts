@@ -1,24 +1,28 @@
-export type SignUpPayloadType = {
-  name: string
+export interface LoginPayloadType {
   email: string
   password: string
 }
 
-export type LoginPayloadType = {
-  email: string
+export interface MfaChallengeVerifyPayloadType {
+  code?: string | null
+  recovery_code?: string | null
+}
+
+export interface ChangePasswordPayloadType {
+  current_password: string
+  new_password: string
+}
+
+export interface PasswordResetCompletePayloadType {
+  token: string
+  new_password: string
+}
+
+export interface MfaConfirmPayloadType {
+  code: string
+}
+
+export interface ReauthenticatePayloadType {
   password: string
-}
-
-export type ForgotPasswordPayloadType = {
-  email: string
-}
-
-export type VerifyOtpPayloadType = {
-  email: string
-  otp: string
-}
-
-export type UpdateUserPayloadType = {
-  name?: string
-  logo?: File
+  mfa_code?: string | null
 }

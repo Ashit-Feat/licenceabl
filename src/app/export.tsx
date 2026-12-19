@@ -5,19 +5,19 @@ export const LoginPage = lazy(() =>
     default: m.LoginPage,
   }))
 )
-export const SignUpPage = lazy(() =>
-  import("./auth/page/sign-up").then((m) => ({
-    default: m.SignUpPage,
+export const MfaVerifyPage = lazy(() =>
+  import("./auth/page/mfa-verify").then((m) => ({
+    default: m.MfaVerifyPage,
   }))
 )
-export const VerifyOtpPage = lazy(() =>
-  import("./auth/page/verify-otp").then((m) => ({
-    default: m.VerifyOtpPage,
+export const ChangePasswordPage = lazy(() =>
+  import("./auth/page/change-password").then((m) => ({
+    default: m.ChangePasswordPage,
   }))
 )
-export const ForgotPasswordPage = lazy(() =>
-  import("./auth/page/forgot-password").then((m) => ({
-    default: m.ForgotPasswordPage,
+export const SetPasswordPage = lazy(() =>
+  import("./auth/page/set-password").then((m) => ({
+    default: m.SetPasswordPage,
   }))
 )
 export const DashboardPage = lazy(() =>

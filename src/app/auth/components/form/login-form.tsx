@@ -1,68 +1,133 @@
-import { cn } from "cn"
-
+import { BASE_ROUTE } from "@/app/base/const/route"
+import { FormErrorAlert } from "@/components/shared/form-error-alert"
 import { Button } from "@/components/ui/button"
 import {
   Field,
-  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { applyFormApiErrors } from "@/lib/api-error"
+import { cn } from "cn"
+import { useForm } from "react-hook-form"
+import { useLocation, useNavigate } from "react-router-dom"
 import { AUTH_ROUTE } from "../../const/route"
-import { Link } from "react-router-dom"
+import { useLogin } from "../../hook/use-auth"
+
+interface LoginFormValues {
+  email: string
+  password: string
+}
+
+interface LoginLocationState {
+  from?: { pathname?: string; search?: string }
+  passwordResetSuccess?: boolean
+}
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const state = (location.state as LoginLocationState | null) ?? null
+  const loginMutation = useLogin()
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    defaultValues: { email: "", password: "" },
+  })
+
+  const onSubmit = (values: LoginFormValues) => {
+    loginMutation.mutate(
+      { email: values.email.trim(), password: values.password },
+      {
+        onSuccess: (res) => {
+          if (res.mfa_required) {
+            navigate(AUTH_ROUTE.mfaVerify, { replace: true })
+            return
+          }
+          if (res.password_change_required) {
+            navigate(AUTH_ROUTE.changePassword, { replace: true })
+            return
+          }
+          const redirectTo = state?.from?.pathname
+            ? `${state.from.pathname}${state.from.search ?? ""}`
+            : BASE_ROUTE.base
+          navigate(redirectTo, { replace: true })
+        },
+        onError: (err) => {
+          applyFormApiErrors(err, setError, ["email", "password"])
+        },
+      }
+    )
+  }
+
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form
+      className={cn("flex flex-col gap-6", className)}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      {...props}
+    >
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Login to your account</h1>
+          <h1 className="text-2xl font-bold">Sign in to Agentabl Licensing</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            Enter your email below to login to your account
+            Enter your staff credentials to access the licensing control plane
           </p>
         </div>
+
+        {state?.passwordResetSuccess && (
+          <div
+            role="status"
+            className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm"
+          >
+            Password set successfully. Sign in with your new password.
+          </div>
+        )}
+
+        <FormErrorAlert error={loginMutation.error} />
+
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
           <Input
             id="email"
             type="email"
-            placeholder="ex@example.com"
-            required
+            autoComplete="email"
+            placeholder="staff@agentabl.com"
+            {...register("email", {
+              required: "Email is required",
+            })}
           />
+          <FieldError errors={[errors.email]} />
         </Field>
+
         <Field>
-          <div className="flex items-center">
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Link
-              to={AUTH_ROUTE.forgotPassword}
-              className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:underline"
-            >
-              Forgot your password?
-            </Link>
-          </div>
+          <FieldLabel htmlFor="password">Password</FieldLabel>
           <Input
             id="password"
             type="password"
-            placeholder="password"
-            required
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            {...register("password", {
+              required: "Password is required",
+            })}
           />
+          <FieldError errors={[errors.password]} />
         </Field>
+
         <Field>
-          <Button type="submit">Login</Button>
-        </Field>
-        <Field>
-          <FieldDescription className="text-center">
-            Don&apos;t have an account?{" "}
-            <Link
-              to={AUTH_ROUTE.signUp}
-              className="underline underline-offset-4"
-            >
-              Sign up
-            </Link>
-          </FieldDescription>
+          <Button type="submit" disabled={loginMutation.isPending}>
+            {loginMutation.isPending && <Spinner />}
+            Sign in
+          </Button>
         </Field>
       </FieldGroup>
     </form>

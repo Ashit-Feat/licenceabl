@@ -35,13 +35,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser
-          user={{
-            avatar: "https://me.fluoce.com/favicon.svg",
-            email: "mulaniashit@gmail.com",
-            name: "Ashit Mulani",
-          }}
-        />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   )

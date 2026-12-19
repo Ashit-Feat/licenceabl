@@ -1,23 +1,23 @@
-import { Navigate, Route, Routes } from "react-router-dom"
-import AuthLayout from "./auth/layout"
-import { AUTH_ROUTE } from "./auth/const/route"
-import BaseLayout from "./base/layout"
-import { BASE_ROUTE } from "./base/const/route"
 import { LazyElement } from "@/components/shared/lazy-element"
+import { Navigate, Route, Routes } from "react-router-dom"
+import { AUTH_ROUTE } from "./auth/const/route"
+import AuthLayout from "./auth/layout"
+import { BASE_ROUTE } from "./base/const/route"
+import BaseLayout from "./base/layout"
 import {
+  ChangePasswordPage,
   ClientDetailPage,
   ClientPage,
   DashboardPage,
-  ForgotPasswordPage,
   IssuedLicenceDetailPage,
   IssuedLicencesPage,
   LicenceDetailPage,
   LicencePage,
   LoginPage,
+  MfaVerifyPage,
   ProductDetailPage,
   ProductPage,
-  SignUpPage,
-  VerifyOtpPage,
+  SetPasswordPage,
 } from "./export"
 
 export default function AppRoute() {
@@ -39,26 +39,26 @@ export default function AppRoute() {
           }
         />
         <Route
-          path={AUTH_ROUTE.signUp}
+          path={AUTH_ROUTE.mfaVerify}
           element={
             <LazyElement>
-              <SignUpPage />
+              <MfaVerifyPage />
             </LazyElement>
           }
         />
         <Route
-          path={AUTH_ROUTE.forgotPassword}
+          path={AUTH_ROUTE.changePassword}
           element={
             <LazyElement>
-              <ForgotPasswordPage />
+              <ChangePasswordPage />
             </LazyElement>
           }
         />
         <Route
-          path={AUTH_ROUTE.verifyOtp}
+          path={AUTH_ROUTE.setPassword}
           element={
             <LazyElement>
-              <VerifyOtpPage />
+              <SetPasswordPage />
             </LazyElement>
           }
         />

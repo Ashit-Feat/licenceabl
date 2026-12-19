@@ -1,12 +1,10 @@
 export { cn } from "cn"
-
-export class ApiError extends Error {
-  status: number
-  data?: unknown
-  constructor(message: string, status: number, data?: unknown) {
-    super(message)
-    this.name = "ApiError"
-    this.status = status
-    this.data = data
-  }
-}
+export {
+  ApiError,
+  applyFormApiErrors,
+  getValidationErrors,
+  isApiError,
+  LICENSING_ERROR_CODES,
+  type LicensingErrorPayload,
+  type LicensingValidationErrorItem,
+} from "./api-error"

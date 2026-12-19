@@ -1,4 +1,3 @@
 export const env = {
-  apiUrl: import.meta.env.VITE_API_URL,
-  refreshApiPath: import.meta.env.VITE_REFRESH_API_PATH,
-}
+  apiBaseUrl: (import.meta.env.VITE_API_BASE_URL as string | undefined) || "/api/v1",
+} as const
