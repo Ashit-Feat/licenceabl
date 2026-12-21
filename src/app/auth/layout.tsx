@@ -1,7 +1,6 @@
 import { BASE_ROUTE } from "@/app/base/const/route"
 import { Spinner } from "@/components/ui/spinner"
 import { Navigate, Outlet, useLocation } from "react-router-dom"
-import { AuthFormSideBlock } from "./components/shared/auth-form-side-block"
 import { AUTH_ROUTE } from "./const/route"
 import { useAuth } from "./hook/use-auth"
 
@@ -40,11 +39,8 @@ export default function AuthLayout() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="grid min-h-svh w-full lg:grid-cols-2">
-        <Outlet />
-        <AuthFormSideBlock />
-      </div>
+    <div className="flex min-h-svh w-full flex-col">
+      <Outlet />
     </div>
   )
 }

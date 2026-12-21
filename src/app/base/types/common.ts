@@ -1,3 +1,4 @@
+import type { LicensingPermission } from "@/lib/permissions"
 import type { Icon } from "@phosphor-icons/react"
 
 export type ResType<T> = {
@@ -11,6 +12,7 @@ export type SidebarMenuItemType = {
   name: string
   to: string
   icon: Icon
+  permission?: LicensingPermission | string
 }
 
 export type SearchSelectItemType<T extends string = string> = {

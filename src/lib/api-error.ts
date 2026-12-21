@@ -84,21 +84,38 @@ export function getValidationErrors(
   )
 }
 
-/** Map backend 422 validation errors onto matching react-hook-form fields. */
+/** Map backend 422 validation errors onto matching react-hook-form fields and focus the first one. */
 export function applyFormApiErrors<TFieldValues extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<TFieldValues>,
-  allowedFields?: readonly Path<TFieldValues>[]
+  allowedFields?: readonly Path<TFieldValues>[],
+  fieldMap?: Record<string, Path<TFieldValues>>
 ): void {
   const fieldErrors = getValidationErrors(error)
+  let focused = false
+
   for (const item of fieldErrors) {
-    const field = item.loc[item.loc.length - 1]
-    if (typeof field !== "string") {
+    const locWithoutBody = item.loc[0] === "body" ? item.loc.slice(1) : item.loc
+    const dottedPath = locWithoutBody.map(String).join(".")
+    const lastSegment = locWithoutBody[locWithoutBody.length - 1]
+
+    const mappedField =
+      fieldMap?.[dottedPath] ??
+      (typeof lastSegment === "string"
+        ? (fieldMap?.[lastSegment] ?? (lastSegment as Path<TFieldValues>))
+        : undefined)
+
+    if (!mappedField) {
       continue
     }
-    if (allowedFields && !allowedFields.includes(field as Path<TFieldValues>)) {
+    if (allowedFields && !allowedFields.includes(mappedField)) {
       continue
     }
-    setError(field as Path<TFieldValues>, { message: item.msg })
+    setError(
+      mappedField,
+      { message: item.msg },
+      { shouldFocus: !focused }
+    )
+    focused = true
   }
 }

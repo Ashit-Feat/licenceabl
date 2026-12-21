@@ -65,3 +65,18 @@ export const IssuedLicenceDetailPage = lazy(() =>
     default: m.IssuedLicenceDetailPage,
   }))
 )
+export const CatalogPage = lazy(() =>
+  import("./base/pages/catalog").then((m) => ({
+    default: m.CatalogPage,
+  }))
+)
+export const StaffPage = lazy(() =>
+  import("./base/pages/staff").then((m) => ({
+    default: m.StaffPage,
+  }))
+)
+export const ModulePlaceholderPage = lazy(() =>
+  import("./base/pages/coming-soon").then((m) => ({
+    default: m.ModulePlaceholderPage,
+  }))
+)

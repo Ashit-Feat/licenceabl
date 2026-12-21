@@ -1,10 +1,18 @@
+import { lazy } from "react"
 import { LazyElement } from "@/components/shared/lazy-element"
 import { Navigate, Route, Routes } from "react-router-dom"
+
+const AuditPage = lazy(() => import("./base/pages/audit"))
+const InstallationsPage = lazy(() => import("./base/pages/installations"))
+const LicensesPage = lazy(() => import("./base/pages/licenses"))
+const PlansPage = lazy(() => import("./base/pages/plans"))
+const SigningPage = lazy(() => import("./base/pages/signing"))
 import { AUTH_ROUTE } from "./auth/const/route"
 import AuthLayout from "./auth/layout"
 import { BASE_ROUTE } from "./base/const/route"
 import BaseLayout from "./base/layout"
 import {
+  CatalogPage,
   ChangePasswordPage,
   ClientDetailPage,
   ClientPage,
@@ -12,12 +20,12 @@ import {
   IssuedLicenceDetailPage,
   IssuedLicencesPage,
   LicenceDetailPage,
-  LicencePage,
   LoginPage,
   MfaVerifyPage,
   ProductDetailPage,
   ProductPage,
   SetPasswordPage,
+  StaffPage,
 } from "./export"
 
 export default function AppRoute() {
@@ -93,7 +101,7 @@ export default function AppRoute() {
           path={BASE_ROUTE.licence}
           element={
             <LazyElement>
-              <LicencePage />
+              <LicensesPage />
             </LazyElement>
           }
         />
@@ -134,6 +142,54 @@ export default function AppRoute() {
           element={
             <LazyElement>
               <IssuedLicenceDetailPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.catalog}
+          element={
+            <LazyElement>
+              <CatalogPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.staff}
+          element={
+            <LazyElement>
+              <StaffPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.plans}
+          element={
+            <LazyElement>
+              <PlansPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.installations}
+          element={
+            <LazyElement>
+              <InstallationsPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.signing}
+          element={
+            <LazyElement>
+              <SigningPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.audit}
+          element={
+            <LazyElement>
+              <AuditPage />
             </LazyElement>
           }
         />
