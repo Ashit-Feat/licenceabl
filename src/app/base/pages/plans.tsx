@@ -1,13 +1,13 @@
 import { useState } from "react"
 import { useAuth } from "@/app/auth/hook/use-auth"
+import { BASE_ROUTE } from "@/app/base/const/route"
 import {
   useCreatePlan,
-  useCreatePlanVersion,
   usePlans,
-  usePublishPlanVersion,
+  useRetirePlan,
 } from "@/app/base/hook/use-license"
-import type { PlanSummary } from "@/app/base/types/license-types"
 import { useSetBreadcrumb } from "@/app/base/hook/use-set-breadcrumb"
+import type { PlanSummary } from "@/app/base/types/license-types"
 import { FormErrorAlert } from "@/components/shared/form-error-alert"
 import { PaginationControls } from "@/components/shared/pagination-controls"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +20,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -33,21 +40,31 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { applyFormApiErrors } from "@/lib/api-error"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
-import { MagnifyingGlassIcon, PackageIcon, PlusIcon } from "@phosphor-icons/react"
+import {
+  DotsThreeIcon,
+  EyeIcon,
+  MagnifyingGlassIcon,
+  PackageIcon,
+  PlusIcon,
+  ProhibitIcon,
+} from "@phosphor-icons/react"
 import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
 
 const PAGE_SIZE = 20
 
 export default function PlansPage() {
   useSetBreadcrumb([{ label: "Plans" }])
 
+  const navigate = useNavigate()
   const { hasPermission } = useAuth()
   const canCreate = hasPermission(LICENSING_PERMISSION.PLANS_CREATE)
 
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
-  const [versionTarget, setVersionTarget] = useState<PlanSummary | null>(null)
+  const [retireTarget, setRetireTarget] = useState<PlanSummary | null>(null)
+  const canRetire = hasPermission(LICENSING_PERMISSION.PLANS_RETIRE)
 
   const { data: plansData, isLoading } = usePlans({
     search: search.trim() || undefined,
@@ -80,9 +97,12 @@ export default function PlansPage() {
         description: values.description.trim() || null,
       },
       {
-        onSuccess: () => {
+        onSuccess: (created) => {
           reset()
           setCreateOpen(false)
+          if (created && typeof created === "object" && "id" in created) {
+            navigate(BASE_ROUTE.planDetail((created as PlanSummary).id))
+          }
         },
         onError: (err) => {
           applyFormApiErrors(err, setError)
@@ -101,7 +121,7 @@ export default function PlansPage() {
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Plans</h1>
             <p className="text-sm text-muted-foreground">
-              Reusable Agentabl licensing plans for commercial licenses.
+              Reusable Agentabl licensing plans and entitlement templates.
             </p>
           </div>
         </div>
@@ -165,19 +185,53 @@ export default function PlansPage() {
                     {p.code}
                   </TableCell>
                   <TableCell className="font-mono text-xs">
-                    {p.latest_published_version ?? "None"}
+                    {p.next_version_number > 1
+                      ? `v${p.next_version_number - 1}`
+                      : "None"}
                   </TableCell>
                   <TableCell>
                     <Badge className="capitalize">{p.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    {canCreate && (
+                    {canRetire && p.status !== "retired" ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            title="Actions"
+                          >
+                            <DotsThreeIcon className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-52 whitespace-nowrap"
+                        >
+                          <DropdownMenuItem
+                            onClick={() => navigate(BASE_ROUTE.planDetail(p.id))}
+                          >
+                            <EyeIcon className="mr-2 size-4" />
+                            Configure & Versions
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setRetireTarget(p)}
+                          >
+                            <ProhibitIcon className="mr-2 size-4" />
+                            Retire Plan
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : (
                       <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setVersionTarget(p)}
+                        size="icon-sm"
+                        variant="ghost"
+                        title="Configure & versions"
+                        onClick={() => navigate(BASE_ROUTE.planDetail(p.id))}
                       >
-                        New & Publish Version
+                        <EyeIcon className="size-4" />
                       </Button>
                     )}
                   </TableCell>
@@ -209,7 +263,8 @@ export default function PlansPage() {
           <DialogHeader>
             <DialogTitle>Create Plan</DialogTitle>
             <DialogDescription>
-              Create a reusable licensing plan identity.
+              Create a licensing plan identity, then configure its entitlements
+              and publish a version.
             </DialogDescription>
           </DialogHeader>
 
@@ -270,24 +325,25 @@ export default function PlansPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={createPlan.isPending}>
-                {createPlan.isPending ? "Creating..." : "Create Plan"}
+                {createPlan.isPending ? "Creating..." : "Create & Configure"}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
-      <CreatePlanVersionDialog
-        plan={versionTarget}
-        open={Boolean(versionTarget)}
+
+      <RetirePlanDialog
+        plan={retireTarget}
+        open={Boolean(retireTarget)}
         onOpenChange={(open) => {
-          if (!open) setVersionTarget(null)
+          if (!open) setRetireTarget(null)
         }}
       />
     </div>
   )
 }
 
-function CreatePlanVersionDialog({
+function RetirePlanDialog({
   plan,
   open,
   onOpenChange,
@@ -296,51 +352,31 @@ function CreatePlanVersionDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const createVersion = useCreatePlanVersion(plan?.id ?? "")
-  const publishVersion = usePublishPlanVersion(plan?.id ?? "")
+  const retirePlan = useRetirePlan(plan?.id ?? "")
   const {
     register,
     handleSubmit,
     setError,
     reset,
     formState: { errors },
-  } = useForm<{
-    default_validity_days: number
-    default_grace_days: number
-    change_summary: string
-  }>({
-    defaultValues: {
-      default_validity_days: 365,
-      default_grace_days: 15,
-      change_summary: "Initial published version",
-    },
+  } = useForm<{ reason: string }>({
+    defaultValues: { reason: "" },
   })
 
-  const isPending = createVersion.isPending || publishVersion.isPending
-
-  const onSubmit = async (values: {
-    default_validity_days: number
-    default_grace_days: number
-    change_summary: string
-  }) => {
+  const onSubmit = (values: { reason: string }) => {
     if (!plan) return
-    try {
-      const created = await createVersion.mutateAsync({
-        change_summary: values.change_summary.trim() || null,
-        configuration: {
-          supported_deployments: ["on_premises", "saas", "hybrid"],
-          permitted_connectivity_modes: ["connected", "offline"],
-          default_validity_days: Number(values.default_validity_days) || 365,
-          default_grace_days: Number(values.default_grace_days) || 15,
-          default_max_installations: 1,
+    retirePlan.mutate(
+      { revision: plan.revision, reason: values.reason.trim() },
+      {
+        onSuccess: () => {
+          reset()
+          onOpenChange(false)
         },
-      })
-      await publishVersion.mutateAsync(created.version_number)
-      reset()
-      onOpenChange(false)
-    } catch (err) {
-      applyFormApiErrors(err, setError)
-    }
+        onError: (err) => {
+          applyFormApiErrors(err, setError)
+        },
+      }
+    )
   }
 
   return (
@@ -353,47 +389,34 @@ function CreatePlanVersionDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Create & Publish Version</DialogTitle>
+          <DialogTitle>Retire Plan</DialogTitle>
           <DialogDescription>
-            Create and publish a new version for{" "}
+            Retire{" "}
             <span className="font-medium text-foreground">{plan?.name}</span>.
+            Retired plans cannot be used for new licenses, while existing
+            published versions remain auditable.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <FormErrorAlert message={errors.root?.message} />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="pv-validity">Validity (Days)</Label>
-              <Input
-                id="pv-validity"
-                type="number"
-                min={1}
-                max={3650}
-                {...register("default_validity_days", { required: true })}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="pv-grace">Grace (Days)</Label>
-              <Input
-                id="pv-grace"
-                type="number"
-                min={0}
-                max={365}
-                {...register("default_grace_days", { required: true })}
-              />
-            </div>
-          </div>
-
           <div className="space-y-1.5">
-            <Label htmlFor="pv-summary">Change Summary</Label>
-            <Input
-              id="pv-summary"
-              placeholder="Initial published version"
-              {...register("change_summary")}
+            <Label htmlFor="retire-plan-reason">Retirement Reason *</Label>
+            <Textarea
+              id="retire-plan-reason"
+              rows={3}
+              placeholder="e.g. Superseded by 2026 Enterprise tier"
+              {...register("reason", {
+                required: "Reason is required",
+                minLength: { value: 3, message: "Minimum 3 characters" },
+              })}
             />
+            {errors.reason && (
+              <p className="text-xs text-destructive">
+                {errors.reason.message}
+              </p>
+            )}
           </div>
 
           <DialogFooter>
@@ -404,8 +427,12 @@ function CreatePlanVersionDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Publishing..." : "Create & Publish"}
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={retirePlan.isPending}
+            >
+              {retirePlan.isPending ? "Retiring..." : "Retire Plan"}
             </Button>
           </DialogFooter>
         </form>

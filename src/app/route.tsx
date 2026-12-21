@@ -6,6 +6,7 @@ const AuditPage = lazy(() => import("./base/pages/audit"))
 const InstallationsPage = lazy(() => import("./base/pages/installations"))
 const LicensesPage = lazy(() => import("./base/pages/licenses"))
 const PlansPage = lazy(() => import("./base/pages/plans"))
+const PlanDetailPage = lazy(() => import("./base/pages/plan-detail"))
 const SigningPage = lazy(() => import("./base/pages/signing"))
 import { AUTH_ROUTE } from "./auth/const/route"
 import AuthLayout from "./auth/layout"
@@ -166,6 +167,14 @@ export default function AppRoute() {
           element={
             <LazyElement>
               <PlansPage />
+            </LazyElement>
+          }
+        />
+        <Route
+          path={BASE_ROUTE.planDetail()}
+          element={
+            <LazyElement>
+              <PlanDetailPage />
             </LazyElement>
           }
         />

@@ -16,7 +16,12 @@ import type {
   LicenseDraftResponse,
   LicenseListResponse,
   LicenseRevisionResponse,
+  PlanConfigurationPayload,
+  PlanDraftDetail,
+  PlanDraftValidationResponse,
   PlanListResponse,
+  PlanSummary,
+  PlanVersionResponse,
   SignedArtifactResponse,
   SigningKeyRegisterPayload,
   SigningKeyResponse,
@@ -50,37 +55,127 @@ export function useCreatePlan() {
   })
 }
 
-export function useCreatePlanVersion(planId: string) {
+export function useRetirePlan(planId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: {
-      change_summary?: string | null
-      configuration: {
-        supported_deployments: ("on_premises" | "saas" | "hybrid")[]
-        permitted_connectivity_modes: ("connected" | "offline")[]
-        default_validity_days: number
-        default_grace_days: number
-        default_max_installations: number
-      }
-    }) =>
-      apiRequest<{ version_number: number }>({
-        endpoint: planEndpoint.createVersion(planId),
+    mutationFn: (body: { revision: number; reason: string }) =>
+      apiRequest({
+        endpoint: planEndpoint.retire(planId),
         method: "POST",
         body,
       }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["plans"] })
+      qc.invalidateQueries({ queryKey: planQueryKey.all() })
     },
   })
 }
 
-export function usePublishPlanVersion(planId: string) {
+export function usePlan(planId: string) {
+  return useQuery({
+    queryKey: planQueryKey.detail(planId),
+    queryFn: () =>
+      apiRequest<PlanSummary>({
+        endpoint: planEndpoint.detail(planId),
+        method: "GET",
+      }),
+    enabled: Boolean(planId),
+  })
+}
+
+export function usePlanDrafts(planId: string) {
+  return useQuery({
+    queryKey: planQueryKey.drafts(planId),
+    queryFn: () =>
+      apiRequest<PlanDraftDetail[]>({
+        endpoint: planEndpoint.drafts(planId),
+        method: "GET",
+      }),
+    enabled: Boolean(planId),
+  })
+}
+
+export function usePlanVersions(planId: string) {
+  return useQuery({
+    queryKey: planQueryKey.versions(planId),
+    queryFn: () =>
+      apiRequest<PlanVersionResponse[]>({
+        endpoint: planEndpoint.versions(planId),
+        method: "GET",
+      }),
+    enabled: Boolean(planId),
+  })
+}
+
+export function useCreatePlanDraft(planId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (versionNumber: number) =>
-      apiRequest({
-        endpoint: planEndpoint.publishVersion(planId, versionNumber),
+    mutationFn: (body: {
+      source_version_number?: number | null
+      change_summary?: string | null
+      configuration?: PlanConfigurationPayload
+    }) =>
+      apiRequest<PlanDraftDetail>({
+        endpoint: planEndpoint.createDraft(planId),
         method: "POST",
+        body,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: planQueryKey.all() })
+    },
+  })
+}
+
+export function useUpdatePlanDraft(planId: string, draftId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: {
+      revision: number
+      change_summary?: string | null
+      configuration?: PlanConfigurationPayload
+    }) =>
+      apiRequest<PlanDraftDetail>({
+        endpoint: planEndpoint.updateDraft(planId, draftId),
+        method: "PATCH",
+        body,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: planQueryKey.all() })
+    },
+  })
+}
+
+export function useValidatePlanDraft(planId: string, draftId: string) {
+  return useMutation({
+    mutationFn: () =>
+      apiRequest<PlanDraftValidationResponse>({
+        endpoint: planEndpoint.validateDraft(planId, draftId),
+        method: "POST",
+      }),
+  })
+}
+
+export function usePublishPlanDraft(planId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      draftId,
+      planRevision,
+      draftRevision,
+      changeSummary,
+    }: {
+      draftId: string
+      planRevision: number
+      draftRevision: number
+      changeSummary?: string | null
+    }) =>
+      apiRequest({
+        endpoint: planEndpoint.publishDraft(planId, draftId),
+        method: "POST",
+        body: {
+          plan_revision: planRevision,
+          draft_revision: draftRevision,
+          change_summary: changeSummary ?? null,
+        },
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["plans"] })
@@ -163,6 +258,20 @@ export function useIssueLicenseDraft(licenseId: string) {
   })
 }
 
+export function useAbandonLicenseDraft(licenseId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (draftId: string) =>
+      apiRequest({
+        endpoint: licenseEndpoint.abandonDraft(licenseId, draftId),
+        method: "POST",
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.all() })
+    },
+  })
+}
+
 export function useLicenseRevisions(licenseId: string) {
   return useQuery({
     queryKey: licenseQueryKey.revisions(licenseId),
@@ -184,6 +293,26 @@ export function useLicenseArtifacts(licenseId: string) {
         method: "GET",
       }),
     enabled: Boolean(licenseId),
+  })
+}
+
+export function useCreateSigningRequest(licenseId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (revisionNumber: number) =>
+      apiRequest({
+        endpoint: licenseEndpoint.createSigningRequest(
+          licenseId,
+          revisionNumber
+        ),
+        method: "POST",
+        body: {
+          idempotency_key: crypto.randomUUID(),
+        },
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.artifacts(licenseId) })
+    },
   })
 }
 

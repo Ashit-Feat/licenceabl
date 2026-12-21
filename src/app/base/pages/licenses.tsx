@@ -145,10 +145,14 @@ export default function LicensesPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="font-mono text-xs">
-                    {lic.current_revision_number ?? "Draft"}
+                    {lic.next_revision_number > 1
+                      ? `v${lic.next_revision_number - 1}`
+                      : "Draft"}
                   </TableCell>
                   <TableCell>
-                    <Badge className="capitalize">{lic.status}</Badge>
+                    <Badge className="capitalize">
+                      {lic.administrative_status}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button

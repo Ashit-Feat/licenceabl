@@ -40,7 +40,11 @@ export const installationQueryKey = {
 }
 
 export const planQueryKey = {
+  all: () => ["plans"] as const,
   list: (params?: Record<string, unknown>) => ["plans", "list", params] as const,
+  detail: (planId: string) => ["plans", "detail", planId] as const,
+  drafts: (planId: string) => ["plans", "drafts", planId] as const,
+  versions: (planId: string) => ["plans", "versions", planId] as const,
 }
 
 export const licenseQueryKey = {

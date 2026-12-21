@@ -2,7 +2,9 @@ import { useState } from "react"
 import { useAuth } from "@/app/auth/hook/use-auth"
 import { useCustomers } from "@/app/base/hook/use-customer"
 import {
+  useAbandonLicenseDraft,
   useCreateLicense,
+  useCreateSigningRequest,
   useDownloadSignedArtifact,
   useIssueLicenseDraft,
   useLicenseArtifacts,
@@ -27,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -36,7 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { applyFormApiErrors } from "@/lib/api-error"
+import { ApiError, applyFormApiErrors } from "@/lib/api-error"
 import { DownloadIcon } from "@phosphor-icons/react"
 import { Controller, useForm } from "react-hook-form"
 
@@ -51,6 +54,7 @@ interface CreateLicenseFormValues {
   expires_at: string
   grace_days: number
   connected_lease_ttl_days: number
+  permitted_connectivity_modes: ("connected" | "restricted" | "air_gapped")[]
 }
 
 function toIsoDate(daysOffset: number): string {
@@ -92,6 +96,7 @@ export function CreateLicenseDialog({
       expires_at: toIsoDate(365),
       grace_days: 15,
       connected_lease_ttl_days: 7,
+      permitted_connectivity_modes: ["connected"],
     },
   })
 
@@ -112,7 +117,10 @@ export function CreateLicenseDialog({
             connected_lease_ttl_days:
               Number(values.connected_lease_ttl_days) || 7,
             max_installations: 1,
-            permitted_connectivity_modes: ["connected", "offline"],
+            permitted_connectivity_modes:
+              values.permitted_connectivity_modes.length > 0
+                ? values.permitted_connectivity_modes
+                : ["connected"],
           },
         },
         idempotencyKey: crypto.randomUUID(),
@@ -190,10 +198,10 @@ export function CreateLicenseDialog({
                     onValueChange={(val) => {
                       field.onChange(val)
                       const found = plans.find((p) => p.id === val)
-                      if (found?.latest_published_version) {
+                      if (found && found.next_version_number > 1) {
                         setValue(
                           "plan_version_number",
-                          found.latest_published_version
+                          found.next_version_number - 1
                         )
                       }
                     }}
@@ -247,7 +255,6 @@ export function CreateLicenseDialog({
                     <SelectContent>
                       <SelectItem value="on_premises">On-Premises</SelectItem>
                       <SelectItem value="saas">SaaS</SelectItem>
-                      <SelectItem value="hybrid">Hybrid</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -295,6 +302,44 @@ export function CreateLicenseDialog({
             </div>
           </div>
 
+          <div className="space-y-2">
+            <Label>Permitted Connectivity Modes</Label>
+            <Controller
+              control={control}
+              name="permitted_connectivity_modes"
+              render={({ field }) => (
+                <div className="flex flex-wrap gap-4 pt-1">
+                  {(
+                    [
+                      { value: "connected", label: "Connected" },
+                      { value: "restricted", label: "Restricted" },
+                      { value: "air_gapped", label: "Air-Gapped" },
+                    ] as const
+                  ).map((opt) => {
+                    const checked = field.value.includes(opt.value)
+                    return (
+                      <label
+                        key={opt.value}
+                        className="flex cursor-pointer items-center gap-2 text-sm"
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={(next) => {
+                            const nextList = next
+                              ? [...field.value, opt.value]
+                              : field.value.filter((m) => m !== opt.value)
+                            field.onChange(nextList)
+                          }}
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            />
+          </div>
+
           <DialogFooter>
             <Button
               type="button"
@@ -324,21 +369,24 @@ export function LicenseDetailDialog({
 }) {
   const { hasPermission } = useAuth()
   const canIssue = hasPermission(LICENSING_PERMISSION.LICENSES_ISSUE)
+  const canAbandon = hasPermission(LICENSING_PERMISSION.LICENSES_ABANDON_DRAFTS)
+  const canSign = hasPermission(LICENSING_PERMISSION.SIGNING_REQUEST)
   const [issueError, setIssueError] = useState<string | null>(null)
+  const [signError, setSignError] = useState<string | null>(null)
 
   const { data: drafts = [] } = useLicenseDrafts(
     open && license ? license.id : ""
   )
-  const openDrafts = drafts.filter(
-    (d) => d.status === "draft" || d.status === "editable"
-  )
+  const openDrafts = drafts.filter((d) => d.status === "editing")
   const issueDraft = useIssueLicenseDraft(license?.id ?? "")
+  const abandonDraft = useAbandonLicenseDraft(license?.id ?? "")
 
   const { data: revisions = [], isLoading: loadingRevs } = useLicenseRevisions(
     open && license ? license.id : ""
   )
   const { data: artifacts = [], isLoading: loadingArtifacts } =
     useLicenseArtifacts(open && license ? license.id : "")
+  const createSigningRequest = useCreateSigningRequest(license?.id ?? "")
   const downloadArtifact = useDownloadSignedArtifact()
 
   const handleIssueDraft = (draftId: string, draftRevision: number) => {
@@ -352,7 +400,19 @@ export function LicenseDetailDialog({
         idempotencyKey: crypto.randomUUID(),
       },
       {
+        onSuccess: () => {
+          onOpenChange(false)
+        },
         onError: (err) => {
+          if (err instanceof ApiError && Array.isArray(err.details?.issues)) {
+            const msgs = (err.details.issues as { message?: string }[])
+              .map((i) => i.message)
+              .filter(Boolean)
+            if (msgs.length > 0) {
+              setIssueError(msgs.join(" "))
+              return
+            }
+          }
           setIssueError(
             err instanceof Error ? err.message : "Failed to issue license draft."
           )
@@ -376,7 +436,9 @@ export function LicenseDetailDialog({
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-border/60 bg-muted/20 p-3 text-xs sm:grid-cols-3">
               <div>
                 <p className="text-muted-foreground">Status</p>
-                <Badge className="mt-1 capitalize">{license.status}</Badge>
+                <Badge className="mt-1 capitalize">
+                  {license.administrative_status}
+                </Badge>
               </div>
               <div>
                 <p className="text-muted-foreground">Deployment</p>
@@ -387,7 +449,9 @@ export function LicenseDetailDialog({
               <div>
                 <p className="text-muted-foreground">Current Revision</p>
                 <p className="mt-1 font-mono font-medium">
-                  {license.current_revision_number ?? "Draft"}
+                  {license.next_revision_number > 1
+                    ? `v${license.next_revision_number - 1}`
+                    : "Draft"}
                 </p>
               </div>
             </div>
@@ -411,19 +475,48 @@ export function LicenseDetailDialog({
                           {new Date(draft.created_at).toLocaleString()}
                         </p>
                       </div>
-                      {canIssue && (
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            handleIssueDraft(draft.id, draft.revision)
-                          }
-                          disabled={issueDraft.isPending}
-                        >
-                          {issueDraft.isPending
-                            ? "Issuing..."
-                            : "Issue License"}
-                        </Button>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {canAbandon && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setIssueError(null)
+                              abandonDraft.mutate(draft.id, {
+                                onError: (err) => {
+                                  setIssueError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Failed to abandon draft."
+                                  )
+                                },
+                              })
+                            }}
+                            disabled={
+                              issueDraft.isPending || abandonDraft.isPending
+                            }
+                          >
+                            {abandonDraft.isPending
+                              ? "Abandoning..."
+                              : "Abandon Draft"}
+                          </Button>
+                        )}
+                        {canIssue && (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              handleIssueDraft(draft.id, draft.revision)
+                            }
+                            disabled={
+                              issueDraft.isPending || abandonDraft.isPending
+                            }
+                          >
+                            {issueDraft.isPending
+                              ? "Issuing..."
+                              : "Issue License"}
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -432,6 +525,7 @@ export function LicenseDetailDialog({
 
             <div className="space-y-2">
               <p className="text-sm font-medium">Issued Revisions</p>
+              <FormErrorAlert message={signError} />
               {loadingRevs ? (
                 <p className="text-xs text-muted-foreground">
                   Loading revisions...
@@ -448,17 +542,42 @@ export function LicenseDetailDialog({
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 p-3 text-xs"
                     >
                       <div>
-                        <span className="font-mono font-medium">
-                          Revision #{rev.revision_number}
-                        </span>
-                        <p className="text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-medium">
+                            Revision #{rev.revision_number}
+                          </span>
+                          <Badge variant="outline" className="capitalize">
+                            {rev.license_category}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 text-muted-foreground">
                           {new Date(rev.effective_from).toLocaleDateString()} –{" "}
                           {new Date(rev.expires_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <Badge variant="outline" className="capitalize">
-                        {rev.status}
-                      </Badge>
+                      {canSign && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={createSigningRequest.isPending}
+                          onClick={() => {
+                            setSignError(null)
+                            createSigningRequest.mutate(rev.revision_number, {
+                              onError: (err) => {
+                                setSignError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Failed to sign revision."
+                                )
+                              },
+                            })
+                          }}
+                        >
+                          {createSigningRequest.isPending
+                            ? "Signing..."
+                            : "Sign & Generate JWS"}
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -484,10 +603,11 @@ export function LicenseDetailDialog({
                     >
                       <div>
                         <span className="font-mono font-medium">
-                          Rev #{art.license_revision_number} · Key {art.key_id}
+                          Rev #{art.license_revision_number} · Key{" "}
+                          {art.signing_key_id}
                         </span>
                         <p className="text-muted-foreground">
-                          Signed {new Date(art.created_at).toLocaleString()}
+                          Signed {new Date(art.issued_at).toLocaleString()}
                         </p>
                       </div>
                       <Button

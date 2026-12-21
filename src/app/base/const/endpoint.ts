@@ -62,9 +62,17 @@ export const installationEndpoint = {
 export const planEndpoint = {
   list: "/plans",
   create: "/plans",
-  createVersion: (planId: string) => `/plans/${planId}/versions`,
-  publishVersion: (planId: string, versionNumber: number) =>
-    `/plans/${planId}/versions/${versionNumber}/publish`,
+  detail: (planId: string) => `/plans/${planId}`,
+  retire: (planId: string) => `/plans/${planId}/retire`,
+  drafts: (planId: string) => `/plans/${planId}/drafts`,
+  createDraft: (planId: string) => `/plans/${planId}/drafts`,
+  updateDraft: (planId: string, draftId: string) =>
+    `/plans/${planId}/drafts/${draftId}`,
+  validateDraft: (planId: string, draftId: string) =>
+    `/plans/${planId}/drafts/${draftId}/validate`,
+  publishDraft: (planId: string, draftId: string) =>
+    `/plans/${planId}/drafts/${draftId}/publish`,
+  versions: (planId: string) => `/plans/${planId}/versions`,
 } as const
 
 export const licenseEndpoint = {
@@ -74,7 +82,11 @@ export const licenseEndpoint = {
   drafts: (licenseId: string) => `/licenses/${licenseId}/drafts`,
   issueDraft: (licenseId: string, draftId: string) =>
     `/licenses/${licenseId}/drafts/${draftId}/issue`,
+  abandonDraft: (licenseId: string, draftId: string) =>
+    `/licenses/${licenseId}/drafts/${draftId}/abandon`,
   revisions: (licenseId: string) => `/licenses/${licenseId}/revisions`,
+  createSigningRequest: (licenseId: string, revisionNumber: number) =>
+    `/licenses/${licenseId}/revisions/${revisionNumber}/signing-requests`,
   artifacts: (licenseId: string) => `/licenses/${licenseId}/artifacts`,
   downloadArtifact: (artifactId: string) =>
     `/signed-artifacts/${artifactId}/download`,

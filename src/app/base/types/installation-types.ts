@@ -1,4 +1,4 @@
-export type ConnectivityMode = "connected" | "offline"
+export type ConnectivityMode = "connected" | "restricted" | "air_gapped"
 
 export interface InstallationListParams {
   customer_id?: string
@@ -64,21 +64,32 @@ export interface DeploymentAuthorizationResponse {
 }
 
 export interface ActivationCredentialCreatePayload {
-  installation_id: string
-  expires_in_hours?: number
+  customer_id: string
+  license_id: string
+  installation_id?: string | null
+  max_uses?: number
+  expires_at: string
 }
 
 export interface ActivationCredentialResponse {
   id: string
-  installation_id: string
-  status: string
+  customer_id: string
+  license_id: string
+  installation_id: string | null
+  max_uses: number
+  used_count: number
   expires_at: string
-  consumed_at: string | null
   revoked_at: string | null
   created_at: string
 }
 
 export interface ActivationCredentialCreateResponse {
-  credential: ActivationCredentialResponse
-  raw_token: string
+  id: string
+  customer_id: string
+  license_id: string
+  installation_id: string | null
+  max_uses: number
+  used_count: number
+  expires_at: string
+  raw_credential: string
 }

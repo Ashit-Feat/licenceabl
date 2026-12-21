@@ -1,9 +1,7 @@
 import { useState } from "react"
 import { useCopy } from "@/app/base/hook/use-copy"
-import {
-  useCustomerLicenses,
-  useCustomers,
-} from "@/app/base/hook/use-customer"
+import { useCustomers } from "@/app/base/hook/use-customer"
+import { useLicenses } from "@/app/base/hook/use-license"
 import {
   useCreateActivationCredential,
   useDownloadDeploymentAuthorization,
@@ -85,8 +83,10 @@ export function RegisterInstallationDialog({
   })
 
   const selectedCustomerId = watch("customer_id")
-  const { data: licensesData } = useCustomerLicenses(selectedCustomerId)
-  const licenses = licensesData?.items ?? []
+  const { data: licensesData } = useLicenses(
+    selectedCustomerId ? { customer_id: selectedCustomerId, limit: 100 } : {}
+  )
+  const licenses = selectedCustomerId ? (licensesData?.items ?? []) : []
 
   const onSubmit = (values: RegisterInstallationFormValues) => {
     registerMutation.mutate(
@@ -192,11 +192,21 @@ export function RegisterInstallationDialog({
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {licenses.map((lic) => (
-                        <SelectItem key={lic.id} value={lic.id}>
-                          {lic.id.slice(0, 8)}...
-                        </SelectItem>
-                      ))}
+                      {licenses.map((lic) => {
+                        const isIssued = lic.next_revision_number > 1
+                        return (
+                          <SelectItem
+                            key={lic.id}
+                            value={lic.id}
+                            disabled={!isIssued}
+                          >
+                            {lic.name} ({lic.license_number}){" "}
+                            {isIssued
+                              ? `· v${lic.next_revision_number - 1}`
+                              : "· Draft (Issue first)"}
+                          </SelectItem>
+                        )
+                      })}
                     </SelectContent>
                   </Select>
                 )}
@@ -273,7 +283,8 @@ export function RegisterInstallationDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="connected">Connected</SelectItem>
-                      <SelectItem value="offline">Offline</SelectItem>
+                      <SelectItem value="restricted">Restricted</SelectItem>
+                      <SelectItem value="air_gapped">Air-Gapped</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -446,13 +457,20 @@ export function InstallationDetailDialog({
   const { showCopiedSuccess, copy } = useCopy({ text: rawToken ?? "" })
 
   const handleGenerateCredential = () => {
-    if (!installation) return
+    if (!installation || !installation.license_id) return
     setCredError(null)
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     createCredential.mutate(
-      { installation_id: installation.id, expires_in_hours: 24 },
+      {
+        customer_id: installation.customer_id,
+        license_id: installation.license_id,
+        installation_id: installation.id,
+        max_uses: 1,
+        expires_at: expiresAt,
+      },
       {
         onSuccess: (res) => {
-          setRawToken(res.raw_token)
+          setRawToken(res.raw_credential)
         },
         onError: (err) => {
           setCredError(

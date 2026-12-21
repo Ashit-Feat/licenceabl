@@ -11,6 +11,13 @@ import { useAuth } from "@/app/auth/hook/use-auth"
 import type { InstallationResponse } from "@/app/base/types/installation-types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -29,6 +36,7 @@ import {
 } from "@/components/ui/table"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
+  DotsThreeIcon,
   EyeIcon,
   HardDrivesIcon,
   MagnifyingGlassIcon,
@@ -196,7 +204,38 @@ export default function InstallationsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-1">
+                    {canManage && item.registration_status !== "retired" ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            title="Actions"
+                          >
+                            <DotsThreeIcon className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-56 whitespace-nowrap"
+                        >
+                          <DropdownMenuItem
+                            onClick={() => setDetailTarget(item)}
+                          >
+                            <EyeIcon className="mr-2 size-4" />
+                            Details & Authorizations
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setRetireTarget(item)}
+                          >
+                            <ProhibitIcon className="mr-2 size-4" />
+                            Retire Installation
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : (
                       <Button
                         size="icon-sm"
                         variant="ghost"
@@ -205,17 +244,7 @@ export default function InstallationsPage() {
                       >
                         <EyeIcon className="size-4" />
                       </Button>
-                      {canManage && item.registration_status !== "retired" && (
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          title="Retire installation"
-                          onClick={() => setRetireTarget(item)}
-                        >
-                          <ProhibitIcon className="size-4 text-destructive" />
-                        </Button>
-                      )}
-                    </div>
+                    )}
                   </TableCell>
                 </TableRow>
               ))

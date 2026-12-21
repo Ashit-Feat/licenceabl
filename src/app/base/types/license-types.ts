@@ -1,12 +1,79 @@
-export type DeploymentType = "on_premises" | "saas" | "hybrid"
+export type DeploymentType = "on_premises" | "saas"
 export type LicenseCategory = "subscription" | "perpetual" | "evaluation"
 
 export interface PlanSummary {
   id: string
   name: string
   code: string
+  description: string | null
   status: string
-  latest_published_version: number | null
+  revision: number
+  next_version_number: number
+  created_at: string
+  updated_at: string
+}
+
+export type EntitlementState = "disabled" | "limited" | "unlimited"
+
+export interface PlanEntitlementValue {
+  schema_version?: string
+  key: string
+  value_type: string
+  scope: string
+  unit: string
+  state: EntitlementState
+  limit: number | null
+  enabled: boolean | null
+  allowed_values: string[] | null
+  enforcement_policy: string
+  accounting_period: string
+}
+
+export interface PlanConfigurationPayload {
+  schema_version?: string
+  supported_deployments: DeploymentType[]
+  permitted_connectivity_modes: ("connected" | "restricted" | "air_gapped")[]
+  default_validity_days: number
+  default_grace_days: number
+  default_max_installations: number
+  descriptive_pricing_ref?: string | null
+  external_product_ref?: string | null
+  entitlements: Record<string, PlanEntitlementValue>
+}
+
+export interface PlanDraftDetail {
+  id: string
+  plan_id: string
+  status: string
+  revision: number
+  configuration: PlanConfigurationPayload
+  change_summary: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PlanValidationIssue {
+  code: string
+  severity: "error" | "warning"
+  message: string
+  entitlement_key?: string | null
+}
+
+export interface PlanDraftValidationResponse {
+  draft_id: string
+  valid: boolean
+  configuration_digest: string | null
+  issues: PlanValidationIssue[]
+}
+
+export interface PlanVersionResponse {
+  id: string
+  plan_id: string
+  plan_code: string
+  version_number: number
+  change_summary: string | null
+  published_at: string
+  published_by: string
 }
 
 export interface PlanListResponse {
@@ -23,8 +90,8 @@ export interface LicenseResponse {
   agreement_reference_id: string | null
   name: string
   deployment_type: DeploymentType
-  status: string
-  current_revision_number: number | null
+  administrative_status: string
+  next_revision_number: number
   revision: number
   created_at: string
   updated_at: string
@@ -52,7 +119,7 @@ export interface LicenseCreatePayload {
     grace_days: number
     connected_lease_ttl_days: number
     max_installations: number
-    permitted_connectivity_modes: ("connected" | "offline")[]
+    permitted_connectivity_modes: ("connected" | "restricted" | "air_gapped")[]
   }
 }
 
@@ -75,9 +142,9 @@ export interface LicenseRevisionResponse {
   id: string
   license_id: string
   revision_number: number
+  license_category: string
   effective_from: string
   expires_at: string
-  status: string
   issued_at: string
   issued_by: string
 }
@@ -86,9 +153,9 @@ export interface SignedArtifactResponse {
   id: string
   license_id: string
   license_revision_number: number
-  key_id: string
+  signing_key_id: string
+  issued_at: string
   compact_jws: string
-  created_at: string
 }
 
 export interface SigningKeyResponse {

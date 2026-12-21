@@ -3,6 +3,13 @@ import type { StaffUserResponse } from "@/app/auth/types/data"
 import { FormErrorAlert } from "@/components/shared/form-error-alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
@@ -14,6 +21,7 @@ import {
 } from "@/components/ui/table"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
+  DotsThreeIcon,
   EnvelopeSimpleIcon,
   KeyIcon,
   PencilSimpleIcon,
@@ -150,49 +158,53 @@ export function StaffPage() {
                     </TableCell>
                     {canManage && (
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            title="Edit user"
-                            onClick={() => setEditingUser(member)}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              title="Actions"
+                            >
+                              <DotsThreeIcon className="size-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-52 whitespace-nowrap"
                           >
-                            <PencilSimpleIcon className="size-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            title="Manage roles"
-                            disabled={isSelf}
-                            onClick={() => setRolesUser(member)}
-                          >
-                            <ShieldIcon className="size-4" />
-                          </Button>
-                          {member.is_active &&
-                            (!member.last_login_at ||
-                              member.password_change_required) && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                title="Resend invitation email"
-                                onClick={() => setInviteUser(member)}
-                              >
-                                <EnvelopeSimpleIcon className="size-4" />
-                              </Button>
-                            )}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            title="Send password reset email"
-                            onClick={() => setResetUser(member)}
-                          >
-                            <KeyIcon className="size-4" />
-                          </Button>
-                        </div>
+                            <DropdownMenuItem
+                              onClick={() => setEditingUser(member)}
+                            >
+                              <PencilSimpleIcon className="mr-2 size-4" />
+                              Edit User
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={isSelf}
+                              onClick={() => setRolesUser(member)}
+                            >
+                              <ShieldIcon className="mr-2 size-4" />
+                              Manage Roles
+                            </DropdownMenuItem>
+                            {member.is_active &&
+                              (!member.last_login_at ||
+                                member.password_change_required) && (
+                                <DropdownMenuItem
+                                  onClick={() => setInviteUser(member)}
+                                >
+                                  <EnvelopeSimpleIcon className="mr-2 size-4" />
+                                  Resend Invitation
+                                </DropdownMenuItem>
+                              )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => setResetUser(member)}
+                            >
+                              <KeyIcon className="mr-2 size-4" />
+                              Send Password Reset
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     )}
                   </TableRow>
