@@ -1,9 +1,7 @@
-import { useState } from "react"
-import { useCopy } from "@/app/base/hook/use-copy"
+import { useEffect } from "react"
 import { useCustomers } from "@/app/base/hook/use-customer"
 import { useLicenses } from "@/app/base/hook/use-license"
 import {
-  useCreateActivationCredential,
   useDownloadDeploymentAuthorization,
   useInstallationAuthorizations,
   useRegisterInstallation,
@@ -35,7 +33,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { applyFormApiErrors } from "@/lib/api-error"
-import { CheckIcon, CopyIcon, DownloadIcon, KeyIcon } from "@phosphor-icons/react"
+import { DownloadIcon } from "@phosphor-icons/react"
 import { Controller, useForm } from "react-hook-form"
 
 interface RegisterInstallationFormValues {
@@ -52,9 +50,13 @@ interface RegisterInstallationFormValues {
 export function RegisterInstallationDialog({
   open,
   onOpenChange,
+  defaultCustomerId,
+  defaultLicenseId,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  defaultCustomerId?: string
+  defaultLicenseId?: string
 }) {
   const registerMutation = useRegisterInstallation()
   const { data: customersData } = useCustomers({ limit: 100 })
@@ -72,8 +74,8 @@ export function RegisterInstallationDialog({
   } = useForm<RegisterInstallationFormValues>({
     defaultValues: {
       installation_uid: "",
-      customer_id: "",
-      license_id: "",
+      customer_id: defaultCustomerId ?? "",
+      license_id: defaultLicenseId ?? "",
       installation_name: "",
       environment: "production",
       connectivity_mode: "connected",
@@ -81,6 +83,13 @@ export function RegisterInstallationDialog({
       public_key_pem: "",
     },
   })
+
+  useEffect(() => {
+    if (open) {
+      if (defaultCustomerId) setValue("customer_id", defaultCustomerId)
+      if (defaultLicenseId) setValue("license_id", defaultLicenseId)
+    }
+  }, [open, defaultCustomerId, defaultLicenseId, setValue])
 
   const selectedCustomerId = watch("customer_id")
   const { data: licensesData } = useLicenses(
@@ -441,56 +450,17 @@ export function InstallationDetailDialog({
   installation,
   open,
   onOpenChange,
-  canManageCredentials,
 }: {
   installation: InstallationResponse | null
   open: boolean
   onOpenChange: (open: boolean) => void
-  canManageCredentials: boolean
 }) {
   const { data: authorizations = [], isLoading: loadingAuths } =
     useInstallationAuthorizations(open && installation ? installation.id : "")
-  const createCredential = useCreateActivationCredential()
   const downloadAuth = useDownloadDeploymentAuthorization()
-  const [rawToken, setRawToken] = useState<string | null>(null)
-  const [credError, setCredError] = useState<string | null>(null)
-  const { showCopiedSuccess, copy } = useCopy({ text: rawToken ?? "" })
-
-  const handleGenerateCredential = () => {
-    if (!installation || !installation.license_id) return
-    setCredError(null)
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-    createCredential.mutate(
-      {
-        customer_id: installation.customer_id,
-        license_id: installation.license_id,
-        installation_id: installation.id,
-        max_uses: 1,
-        expires_at: expiresAt,
-      },
-      {
-        onSuccess: (res) => {
-          setRawToken(res.raw_credential)
-        },
-        onError: (err) => {
-          setCredError(
-            err instanceof Error
-              ? err.message
-              : "Failed to generate activation credential."
-          )
-        },
-      }
-    )
-  }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setRawToken(null)
-        onOpenChange(next)
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
@@ -534,54 +504,6 @@ export function InstallationDetailDialog({
                 </p>
               </div>
             </div>
-
-            {canManageCredentials &&
-              installation.registration_status !== "retired" && (
-                <div className="space-y-2 rounded-lg border border-border/60 p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium">
-                        Activation Credential
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Generate a single-use 24h activation token for this
-                        installation.
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={handleGenerateCredential}
-                      disabled={createCredential.isPending}
-                    >
-                      <KeyIcon className="mr-1.5 size-3.5" />
-                      {createCredential.isPending
-                        ? "Generating..."
-                        : "Generate Token"}
-                    </Button>
-                  </div>
-
-                  {credError && <FormErrorAlert message={credError} />}
-                  {rawToken && (
-                    <div className="mt-2 flex items-center gap-2 rounded-md border border-primary/40 bg-primary/5 p-2">
-                      <code className="flex-1 truncate font-mono text-xs">
-                        {rawToken}
-                      </code>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => copy()}
-                      >
-                        {showCopiedSuccess ? (
-                          <CheckIcon className="size-4 text-primary" />
-                        ) : (
-                          <CopyIcon className="size-4" />
-                        )}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
 
             <div className="space-y-2">
               <p className="text-sm font-medium">Deployment Authorizations</p>

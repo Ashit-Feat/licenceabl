@@ -71,6 +71,7 @@ export interface PlanVersionResponse {
   plan_id: string
   plan_code: string
   version_number: number
+  snapshot?: PlanConfigurationPayload
   change_summary: string | null
   published_at: string
   published_by: string

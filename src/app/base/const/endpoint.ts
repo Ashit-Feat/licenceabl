@@ -73,6 +73,8 @@ export const planEndpoint = {
   publishDraft: (planId: string, draftId: string) =>
     `/plans/${planId}/drafts/${draftId}/publish`,
   versions: (planId: string) => `/plans/${planId}/versions`,
+  versionDetail: (planId: string, version: number) =>
+    `/plans/${planId}/versions/${version}`,
 } as const
 
 export const licenseEndpoint = {

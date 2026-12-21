@@ -1,6 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAuth } from "@/app/auth/hook/use-auth"
+import { useCopy } from "@/app/base/hook/use-copy"
 import { useCustomers } from "@/app/base/hook/use-customer"
+import {
+  useCreateActivationCredential,
+  useInstallations,
+} from "@/app/base/hook/use-installation"
 import {
   useAbandonLicenseDraft,
   useCreateLicense,
@@ -10,8 +15,10 @@ import {
   useLicenseArtifacts,
   useLicenseDrafts,
   useLicenseRevisions,
+  usePlanVersion,
   usePlans,
 } from "@/app/base/hook/use-license"
+import { RegisterInstallationDialog } from "./installation-dialogs"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import type {
   DeploymentType,
@@ -40,7 +47,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ApiError, applyFormApiErrors } from "@/lib/api-error"
-import { DownloadIcon } from "@phosphor-icons/react"
+import {
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  KeyIcon,
+  PlusIcon,
+} from "@phosphor-icons/react"
 import { Controller, useForm } from "react-hook-form"
 
 interface CreateLicenseFormValues {
@@ -79,6 +92,7 @@ export function CreateLicenseDialog({
   const {
     register,
     control,
+    watch,
     setValue,
     handleSubmit,
     setError,
@@ -99,6 +113,32 @@ export function CreateLicenseDialog({
       permitted_connectivity_modes: ["connected"],
     },
   })
+
+  const selectedPlanId = watch("plan_id")
+  const selectedPlanVersion = watch("plan_version_number")
+  const { data: planVersion } = usePlanVersion(
+    selectedPlanId,
+    selectedPlanId ? selectedPlanVersion : null
+  )
+  const supportedDeployments =
+    planVersion?.snapshot?.supported_deployments ?? ["on_premises", "saas"]
+  const permittedModes = planVersion?.snapshot
+    ?.permitted_connectivity_modes ?? ["connected", "restricted", "air_gapped"]
+
+  useEffect(() => {
+    const snap = planVersion?.snapshot
+    if (!snap) return
+    if (snap.supported_deployments.length > 0) {
+      setValue("deployment_type", snap.supported_deployments[0])
+    }
+    if (snap.permitted_connectivity_modes.length > 0) {
+      setValue("permitted_connectivity_modes", [
+        snap.permitted_connectivity_modes[0],
+      ])
+    }
+    setValue("grace_days", snap.default_grace_days)
+    setValue("expires_at", toIsoDate(snap.default_validity_days))
+  }, [planVersion, setValue])
 
   const onSubmit = (values: CreateLicenseFormValues) => {
     createLicense.mutate(
@@ -210,11 +250,21 @@ export function CreateLicenseDialog({
                       <SelectValue placeholder="Select plan..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {plans.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.name} ({p.code})
-                        </SelectItem>
-                      ))}
+                      {plans.map((p) => {
+                        const isPublished = p.next_version_number > 1
+                        return (
+                          <SelectItem
+                            key={p.id}
+                            value={p.id}
+                            disabled={!isPublished}
+                          >
+                            {p.name} ({p.code}){" "}
+                            {isPublished
+                              ? `· v${p.next_version_number - 1}`
+                              : "· Unpublished"}
+                          </SelectItem>
+                        )
+                      })}
                     </SelectContent>
                   </Select>
                 )}
@@ -253,8 +303,20 @@ export function CreateLicenseDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="on_premises">On-Premises</SelectItem>
-                      <SelectItem value="saas">SaaS</SelectItem>
+                      <SelectItem
+                        value="on_premises"
+                        disabled={
+                          !supportedDeployments.includes("on_premises")
+                        }
+                      >
+                        On-Premises
+                      </SelectItem>
+                      <SelectItem
+                        value="saas"
+                        disabled={!supportedDeployments.includes("saas")}
+                      >
+                        SaaS
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -316,14 +378,20 @@ export function CreateLicenseDialog({
                       { value: "air_gapped", label: "Air-Gapped" },
                     ] as const
                   ).map((opt) => {
+                    const allowed = permittedModes.includes(opt.value)
                     const checked = field.value.includes(opt.value)
                     return (
                       <label
                         key={opt.value}
-                        className="flex cursor-pointer items-center gap-2 text-sm"
+                        className={`flex items-center gap-2 text-sm ${
+                          allowed
+                            ? "cursor-pointer"
+                            : "cursor-not-allowed opacity-40"
+                        }`}
                       >
                         <Checkbox
                           checked={checked}
+                          disabled={!allowed}
                           onCheckedChange={(next) => {
                             const nextList = next
                               ? [...field.value, opt.value]
@@ -371,8 +439,25 @@ export function LicenseDetailDialog({
   const canIssue = hasPermission(LICENSING_PERMISSION.LICENSES_ISSUE)
   const canAbandon = hasPermission(LICENSING_PERMISSION.LICENSES_ABANDON_DRAFTS)
   const canSign = hasPermission(LICENSING_PERMISSION.SIGNING_REQUEST)
+  const canManageInstallations = hasPermission(
+    LICENSING_PERMISSION.INSTALLATIONS_MANAGE
+  )
+  const canManageCredentials = hasPermission(
+    LICENSING_PERMISSION.ACTIVATION_CREDENTIALS_MANAGE
+  )
   const [issueError, setIssueError] = useState<string | null>(null)
   const [signError, setSignError] = useState<string | null>(null)
+  const [credError, setCredError] = useState<string | null>(null)
+  const [rawToken, setRawToken] = useState<string | null>(null)
+  const [registerInstallOpen, setRegisterInstallOpen] = useState(false)
+  const { showCopiedSuccess, copy } = useCopy({ text: rawToken ?? "" })
+
+  useEffect(() => {
+    setIssueError(null)
+    setSignError(null)
+    setCredError(null)
+    setRawToken(null)
+  }, [open, license?.id])
 
   const { data: drafts = [] } = useLicenseDrafts(
     open && license ? license.id : ""
@@ -381,6 +466,13 @@ export function LicenseDetailDialog({
   const issueDraft = useIssueLicenseDraft(license?.id ?? "")
   const abandonDraft = useAbandonLicenseDraft(license?.id ?? "")
 
+  const { data: installations = [] } = useInstallations(
+    open && license ? { license_id: license.id } : {}
+  )
+  const activeInstallation =
+    installations.find((i) => i.registration_status !== "retired") ?? null
+  const createCredential = useCreateActivationCredential()
+
   const { data: revisions = [], isLoading: loadingRevs } = useLicenseRevisions(
     open && license ? license.id : ""
   )
@@ -388,6 +480,29 @@ export function LicenseDetailDialog({
     useLicenseArtifacts(open && license ? license.id : "")
   const createSigningRequest = useCreateSigningRequest(license?.id ?? "")
   const downloadArtifact = useDownloadSignedArtifact()
+
+  const handleGenerateToken = () => {
+    if (!license || !activeInstallation) return
+    setCredError(null)
+    createCredential.mutate(
+      {
+        customer_id: license.customer_id,
+        license_id: license.id,
+        installation_id: activeInstallation.id,
+        max_uses: 1,
+        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      },
+      {
+        onSuccess: (res) => setRawToken(res.raw_credential),
+        onError: (err) =>
+          setCredError(
+            err instanceof Error
+              ? err.message
+              : "Failed to generate activation key."
+          ),
+      }
+    )
+  }
 
   const handleIssueDraft = (draftId: string, draftRevision: number) => {
     if (!license) return
@@ -422,7 +537,17 @@ export function LicenseDetailDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) {
+            setRawToken(null)
+            setCredError(null)
+          }
+          onOpenChange(next)
+        }}
+      >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{license?.name ?? "License Details"}</DialogTitle>
@@ -471,7 +596,10 @@ export function LicenseDetailDialog({
                           Draft #{draft.revision}
                         </span>
                         <p className="text-muted-foreground">
-                          Plan v{draft.plan_version_number} · Created{" "}
+                          {draft.plan_version_number
+                            ? `Plan v${draft.plan_version_number} · `
+                            : ""}
+                          Created{" "}
                           {new Date(draft.created_at).toLocaleString()}
                         </p>
                       </div>
@@ -536,50 +664,145 @@ export function LicenseDetailDialog({
                 </p>
               ) : (
                 <div className="space-y-2">
-                  {revisions.map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 p-3 text-xs"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-medium">
-                            Revision #{rev.revision_number}
-                          </span>
-                          <Badge variant="outline" className="capitalize">
-                            {rev.license_category}
-                          </Badge>
+                  {revisions.map((rev) => {
+                    const isSigned = artifacts.some(
+                      (a) => a.license_revision_number === rev.revision_number
+                    )
+                    return (
+                      <div
+                        key={rev.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 p-3 text-xs"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-medium">
+                              Revision #{rev.revision_number}
+                            </span>
+                            <Badge variant="outline" className="capitalize">
+                              {rev.license_category}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 text-muted-foreground">
+                            {new Date(rev.effective_from).toLocaleDateString()} –{" "}
+                            {new Date(rev.expires_at).toLocaleDateString()}
+                          </p>
                         </div>
-                        <p className="mt-0.5 text-muted-foreground">
-                          {new Date(rev.effective_from).toLocaleDateString()} –{" "}
-                          {new Date(rev.expires_at).toLocaleDateString()}
-                        </p>
+                        {isSigned ? (
+                          <Badge variant="secondary">Signed</Badge>
+                        ) : (
+                          canSign && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={createSigningRequest.isPending}
+                              onClick={() => {
+                                setSignError(null)
+                                createSigningRequest.mutate(
+                                  rev.revision_number,
+                                  {
+                                    onError: (err) => {
+                                      setSignError(
+                                        err instanceof Error
+                                          ? err.message
+                                          : "Failed to sign revision."
+                                      )
+                                    },
+                                  }
+                                )
+                              }}
+                            >
+                              {createSigningRequest.isPending
+                                ? "Signing..."
+                                : "Sign & Generate JWS"}
+                            </Button>
+                          )
+                        )}
                       </div>
-                      {canSign && (
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Deployment & Activation</p>
+              {license.next_revision_number <= 1 ? (
+                <p className="rounded-lg border border-dashed border-border/60 p-3 text-center text-xs text-muted-foreground">
+                  Issue this license first before registering a deployment.
+                </p>
+              ) : !activeInstallation ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border/60 p-3 text-xs">
+                  <span className="text-muted-foreground">
+                    No server/installation registered for this license yet.
+                  </span>
+                  {canManageInstallations && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setRegisterInstallOpen(true)}
+                    >
+                      <PlusIcon className="mr-1.5 size-3.5" />
+                      Register Installation
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2 rounded-lg border border-border/60 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">
+                          {activeInstallation.installation_name}
+                        </span>
+                        <Badge variant="outline" className="capitalize">
+                          {activeInstallation.connectivity_mode}
+                        </Badge>
+                        <Badge variant="secondary" className="capitalize">
+                          {activeInstallation.registration_status.replace(
+                            "_",
+                            " "
+                          )}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 font-mono text-muted-foreground">
+                        UID: {activeInstallation.installation_uid}
+                      </p>
+                    </div>
+                    {canManageCredentials &&
+                      activeInstallation.registration_status ===
+                        "pending_activation" && (
                         <Button
                           size="sm"
                           variant="outline"
-                          disabled={createSigningRequest.isPending}
-                          onClick={() => {
-                            setSignError(null)
-                            createSigningRequest.mutate(rev.revision_number, {
-                              onError: (err) => {
-                                setSignError(
-                                  err instanceof Error
-                                    ? err.message
-                                    : "Failed to sign revision."
-                                )
-                              },
-                            })
-                          }}
+                          onClick={handleGenerateToken}
+                          disabled={createCredential.isPending}
                         >
-                          {createSigningRequest.isPending
-                            ? "Signing..."
-                            : "Sign & Generate JWS"}
+                          <KeyIcon className="mr-1.5 size-3.5" />
+                          {createCredential.isPending
+                            ? "Generating..."
+                            : "Generate Activation Key"}
                         </Button>
                       )}
+                  </div>
+                  <FormErrorAlert message={credError} />
+                  {rawToken && (
+                    <div className="mt-2 flex items-center gap-2 rounded-md border border-primary/40 bg-primary/5 p-2">
+                      <code className="flex-1 truncate font-mono text-xs">
+                        {rawToken}
+                      </code>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copy()}
+                      >
+                        {showCopiedSuccess ? (
+                          <CheckIcon className="size-4 text-primary" />
+                        ) : (
+                          <CopyIcon className="size-4" />
+                        )}
+                      </Button>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
             </div>
@@ -628,5 +851,15 @@ export function LicenseDetailDialog({
         )}
       </DialogContent>
     </Dialog>
+
+    {license && (
+      <RegisterInstallationDialog
+        open={registerInstallOpen}
+        onOpenChange={setRegisterInstallOpen}
+        defaultCustomerId={license.customer_id}
+        defaultLicenseId={license.id}
+      />
+    )}
+    </>
   )
 }

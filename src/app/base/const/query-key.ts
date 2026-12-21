@@ -45,6 +45,8 @@ export const planQueryKey = {
   detail: (planId: string) => ["plans", "detail", planId] as const,
   drafts: (planId: string) => ["plans", "drafts", planId] as const,
   versions: (planId: string) => ["plans", "versions", planId] as const,
+  versionDetail: (planId: string, version: number) =>
+    ["plans", "version-detail", planId, version] as const,
 }
 
 export const licenseQueryKey = {

@@ -106,6 +106,18 @@ export function usePlanVersions(planId: string) {
   })
 }
 
+export function usePlanVersion(planId: string, version: number | null) {
+  return useQuery({
+    queryKey: planQueryKey.versionDetail(planId, version ?? 0),
+    queryFn: () =>
+      apiRequest<PlanVersionResponse>({
+        endpoint: planEndpoint.versionDetail(planId, version ?? 0),
+        method: "GET",
+      }),
+    enabled: Boolean(planId && version && version > 0),
+  })
+}
+
 export function useCreatePlanDraft(planId: string) {
   const qc = useQueryClient()
   return useMutation({

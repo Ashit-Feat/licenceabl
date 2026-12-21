@@ -49,9 +49,6 @@ export default function InstallationsPage() {
 
   const { hasPermission } = useAuth()
   const canManage = hasPermission(LICENSING_PERMISSION.INSTALLATIONS_MANAGE)
-  const canManageCredentials = hasPermission(
-    LICENSING_PERMISSION.ACTIVATION_CREDENTIALS_MANAGE
-  )
 
   const [customerFilter, setCustomerFilter] = useState<string>("all")
   const [search, setSearch] = useState("")
@@ -264,7 +261,6 @@ export default function InstallationsPage() {
         onOpenChange={(open) => {
           if (!open) setDetailTarget(null)
         }}
-        canManageCredentials={canManageCredentials}
       />
 
       <RetireInstallationDialog
