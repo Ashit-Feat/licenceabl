@@ -22,7 +22,6 @@ import { RegisterInstallationDialog } from "./installation-dialogs"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import type {
   DeploymentType,
-  LicenseCategory,
   LicenseResponse,
 } from "@/app/base/types/license-types"
 import { FormErrorAlert } from "@/components/shared/form-error-alert"
@@ -62,7 +61,6 @@ interface CreateLicenseFormValues {
   deployment_type: DeploymentType
   plan_id: string
   plan_version_number: number
-  license_category: LicenseCategory
   effective_from: string
   expires_at: string
   grace_days: number
@@ -105,7 +103,6 @@ export function CreateLicenseDialog({
       deployment_type: "on_premises",
       plan_id: "",
       plan_version_number: 1,
-      license_category: "subscription",
       effective_from: toIsoDate(0),
       expires_at: toIsoDate(365),
       grace_days: 15,
@@ -150,7 +147,7 @@ export function CreateLicenseDialog({
           plan_id: values.plan_id,
           plan_version_number: Number(values.plan_version_number) || 1,
           configuration: {
-            license_category: values.license_category,
+            license_category: "subscription",
             effective_from: `${values.effective_from}T00:00:00Z`,
             expires_at: `${values.expires_at}T23:59:59Z`,
             grace_days: Number(values.grace_days) || 15,
@@ -324,26 +321,7 @@ export function CreateLicenseDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="lic-cat">Category *</Label>
-              <Controller
-                control={control}
-                name="license_category"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="lic-cat" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="subscription">Subscription</SelectItem>
-                      <SelectItem value="trial">Trial</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="lic-from">Effective From *</Label>
               <Input
