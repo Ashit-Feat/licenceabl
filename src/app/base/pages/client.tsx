@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/table"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
-  ArrowCounterClockwiseIcon,
   MagnifyingGlassIcon,
   PlusIcon,
   UsersIcon,
@@ -87,15 +86,6 @@ export function ClientPage() {
         icon={<UsersIcon />}
       >
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            title="Refresh"
-            onClick={() => void customersQuery.refetch()}
-          >
-            <ArrowCounterClockwiseIcon />
-          </Button>
           {canCreate && (
             <Button
               type="button"

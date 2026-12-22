@@ -15,14 +15,12 @@ import {
 } from "@/components/ui/table"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
-  ArrowCounterClockwiseIcon,
   CertificateIcon,
   HardDrivesIcon,
   LayoutIcon,
   PackageIcon,
   UsersIcon,
 } from "@phosphor-icons/react"
-import { useQueryClient } from "@tanstack/react-query"
 import { Link } from "react-router-dom"
 import { PageHeader } from "../components/shared/page-header"
 import { PageWrapper } from "../components/shared/page-wrapper"
@@ -31,7 +29,6 @@ import { useSetBreadcrumb } from "../hook/use-set-breadcrumb"
 export function DashboardPage() {
   useSetBreadcrumb([{ label: "Dashboard" }])
 
-  const qc = useQueryClient()
   const { hasPermission } = useAuth()
 
   const canReadCustomers = hasPermission(LICENSING_PERMISSION.CUSTOMERS_READ)
@@ -49,13 +46,6 @@ export function DashboardPage() {
     canReadLicenses ? { limit: 6 } : {}
   )
   const { data: installations = [] } = useInstallations({})
-
-  const handleRefresh = () => {
-    qc.invalidateQueries({ queryKey: ["customers"] })
-    qc.invalidateQueries({ queryKey: ["plans"] })
-    qc.invalidateQueries({ queryKey: ["licenses"] })
-    qc.invalidateQueries({ queryKey: ["installations"] })
-  }
 
   const cards = [
     {
@@ -88,21 +78,11 @@ export function DashboardPage() {
 
   return (
     <PageWrapper>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader
-          title="Dashboard"
-          description="Overview of your Agentabl licensing control plane"
-          icon={<LayoutIcon />}
-        />
-        <Button
-          variant="outline"
-          size="icon-sm"
-          title="Refresh metrics"
-          onClick={handleRefresh}
-        >
-          <ArrowCounterClockwiseIcon />
-        </Button>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        description="Overview of your Agentabl licensing control plane"
+        icon={<LayoutIcon />}
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
