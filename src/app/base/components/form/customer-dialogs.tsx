@@ -106,8 +106,6 @@ interface CreateCustomerFormValues {
   address_state: string
   address_postal_code: string
   address_country_code: string
-  external_crm_ref: string
-  support_tier_ref: string
   notes: string
   contact_full_name: string
   contact_email: string
@@ -160,8 +158,6 @@ export function CreateCustomerDialog({
       address_state: "",
       address_postal_code: "",
       address_country_code: "",
-      external_crm_ref: "",
-      support_tier_ref: "",
       notes: "",
       contact_full_name: "",
       contact_email: "",
@@ -182,8 +178,6 @@ export function CreateCustomerDialog({
           organization_domain: optionalText(values.organization_domain),
           country_code: optionalText(values.country_code)?.toUpperCase() ?? null,
           business_address: buildBusinessAddress(values),
-          external_crm_ref: optionalText(values.external_crm_ref),
-          support_tier_ref: optionalText(values.support_tier_ref),
           notes: optionalText(values.notes),
           primary_contact: includePrimaryContact
             ? {
@@ -364,24 +358,6 @@ export function CreateCustomerDialog({
                   )}
                 />
                 <FieldError errors={[errors.country_code]} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="cust-crm">External CRM Ref</FieldLabel>
-                <Input
-                  id="cust-crm"
-                  placeholder="CRM-12345"
-                  {...register("external_crm_ref")}
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="cust-support">Support Tier Ref</FieldLabel>
-                <Input
-                  id="cust-support"
-                  placeholder="Enterprise"
-                  {...register("support_tier_ref")}
-                />
               </Field>
             </div>
 
@@ -586,8 +562,6 @@ interface EditCustomerFormValues {
   address_state: string
   address_postal_code: string
   address_country_code: string
-  external_crm_ref: string
-  support_tier_ref: string
   notes: string
 }
 
@@ -640,8 +614,6 @@ export function EditCustomerDialog({
       address_state: addr.state_or_region ?? "",
       address_postal_code: addr.postal_code ?? "",
       address_country_code: addr.country_code ?? "",
-      external_crm_ref: customer.external_crm_ref ?? "",
-      support_tier_ref: customer.support_tier_ref ?? "",
       notes: customer.notes ?? "",
     },
   })
@@ -657,8 +629,6 @@ export function EditCustomerDialog({
         organization_domain: optionalText(values.organization_domain),
         country_code: optionalText(values.country_code)?.toUpperCase() ?? null,
         business_address: buildBusinessAddress(values),
-        external_crm_ref: optionalText(values.external_crm_ref),
-        support_tier_ref: optionalText(values.support_tier_ref),
         ...(canEditNotes ? { notes: optionalText(values.notes) } : {}),
       },
       {
@@ -811,23 +781,6 @@ export function EditCustomerDialog({
                       </SelectContent>
                     </Select>
                   )}
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="edit-cust-crm">
-                  External CRM Ref
-                </FieldLabel>
-                <Input id="edit-cust-crm" {...register("external_crm_ref")} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="edit-cust-support">
-                  Support Tier Ref
-                </FieldLabel>
-                <Input
-                  id="edit-cust-support"
-                  {...register("support_tier_ref")}
                 />
               </Field>
             </div>
