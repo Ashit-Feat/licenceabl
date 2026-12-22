@@ -25,6 +25,7 @@ export const staffEndpoint = {
 
 export const customerEndpoint = {
   list: "/customers",
+  options: "/customers/options",
   create: "/customers",
   detail: (customerId: string) => `/customers/${customerId}`,
   update: (customerId: string) => `/customers/${customerId}`,

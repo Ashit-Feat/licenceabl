@@ -1,5 +1,5 @@
 export type DeploymentType = "on_premises" | "saas"
-export type LicenseCategory = "subscription" | "perpetual" | "evaluation"
+export type LicenseCategory = "subscription" | "trial"
 
 export interface PlanSummary {
   id: string

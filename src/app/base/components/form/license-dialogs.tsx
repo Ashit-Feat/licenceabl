@@ -337,8 +337,7 @@ export function CreateLicenseDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="subscription">Subscription</SelectItem>
-                      <SelectItem value="perpetual">Perpetual</SelectItem>
-                      <SelectItem value="evaluation">Evaluation</SelectItem>
+                      <SelectItem value="trial">Trial</SelectItem>
                     </SelectContent>
                   </Select>
                 )}

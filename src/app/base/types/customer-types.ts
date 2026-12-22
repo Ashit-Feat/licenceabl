@@ -92,6 +92,16 @@ export interface CustomerResponse {
   primary_contact: CustomerContactResponse | null
 }
 
+export interface CustomerOptionItem {
+  value: string
+  label: string
+}
+
+export interface CustomerOptionsResponse {
+  customer_types: CustomerOptionItem[]
+  industries: string[]
+}
+
 export interface CustomerListResponse {
   items: CustomerResponse[]
   total: number

@@ -18,6 +18,7 @@ export const staffQueryKey = {
 
 export const customerQueryKey = {
   all: () => ["customers"] as const,
+  options: () => ["customers", "options"] as const,
   list: (params?: Record<string, unknown>) =>
     ["customers", "list", params] as const,
   detail: (customerId: string) => ["customers", "detail", customerId] as const,

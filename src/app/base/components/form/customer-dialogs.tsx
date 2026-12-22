@@ -26,13 +26,17 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { apiRequest } from "@/lib/api-client"
 import { applyFormApiErrors, LICENSING_ERROR_CODES } from "@/lib/api-error"
+import { COUNTRY_OPTIONS } from "@/lib/countries"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { customerEndpoint } from "../../const/endpoint"
 import {
   useCreateAgreementReference,
   useCreateCustomer,
   useCreateCustomerContact,
+  useCustomerOptions,
   useTransitionCustomerStatus,
   useUpdateCustomer,
   useUpdateCustomerContact,
@@ -42,6 +46,7 @@ import {
   CONTACT_ROLES,
   CUSTOMER_TYPES,
   DESCRIPTIVE_RENEWAL_TYPES,
+  type BusinessAddress,
   type ContactRole,
   type CustomerContactResponse,
   type CustomerResponse,
@@ -54,6 +59,40 @@ function optionalText(value: string): string | null {
   return trimmed ? trimmed : null
 }
 
+function buildBusinessAddress(values: {
+  address_line1: string
+  address_line2: string
+  address_city: string
+  address_state: string
+  address_postal_code: string
+  address_country_code: string
+}): BusinessAddress | null {
+  const line1 = optionalText(values.address_line1)
+  const line2 = optionalText(values.address_line2)
+  const city = optionalText(values.address_city)
+  const state_or_region = optionalText(values.address_state)
+  const postal_code = optionalText(values.address_postal_code)
+  const country_code = optionalText(values.address_country_code)
+  if (
+    !line1 &&
+    !line2 &&
+    !city &&
+    !state_or_region &&
+    !postal_code &&
+    !country_code
+  ) {
+    return null
+  }
+  return {
+    line1: line1 ?? "",
+    line2,
+    city: city ?? "",
+    state_or_region,
+    postal_code,
+    country_code: country_code?.toUpperCase() ?? "",
+  }
+}
+
 interface CreateCustomerFormValues {
   display_name: string
   legal_name: string
@@ -61,6 +100,12 @@ interface CreateCustomerFormValues {
   industry: string
   organization_domain: string
   country_code: string
+  address_line1: string
+  address_line2: string
+  address_city: string
+  address_state: string
+  address_postal_code: string
+  address_country_code: string
   external_crm_ref: string
   support_tier_ref: string
   notes: string
@@ -80,10 +125,20 @@ export function CreateCustomerDialog({
   onCreated?: (customer: CustomerResponse) => void
 }) {
   const createMutation = useCreateCustomer()
+  const { data: customerOptions } = useCustomerOptions()
   const [includePrimaryContact, setIncludePrimaryContact] = useState(true)
+  const [activateImmediately, setActivateImmediately] = useState(true)
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
     crypto.randomUUID()
   )
+
+  const customerTypeItems =
+    customerOptions?.customer_types ??
+    CUSTOMER_TYPES.map((value) => ({
+      value,
+      label: value.replace(/_/g, " "),
+    }))
+  const industryItems = customerOptions?.industries ?? []
 
   const {
     control,
@@ -99,6 +154,12 @@ export function CreateCustomerDialog({
       industry: "",
       organization_domain: "",
       country_code: "",
+      address_line1: "",
+      address_line2: "",
+      address_city: "",
+      address_state: "",
+      address_postal_code: "",
+      address_country_code: "",
       external_crm_ref: "",
       support_tier_ref: "",
       notes: "",
@@ -120,6 +181,7 @@ export function CreateCustomerDialog({
           industry: optionalText(values.industry),
           organization_domain: optionalText(values.organization_domain),
           country_code: optionalText(values.country_code)?.toUpperCase() ?? null,
+          business_address: buildBusinessAddress(values),
           external_crm_ref: optionalText(values.external_crm_ref),
           support_tier_ref: optionalText(values.support_tier_ref),
           notes: optionalText(values.notes),
@@ -136,10 +198,26 @@ export function CreateCustomerDialog({
         },
       },
       {
-        onSuccess: (created) => {
+        onSuccess: async (created) => {
           setIdempotencyKey(crypto.randomUUID())
+          let finalCustomer = created
+          if (
+            activateImmediately &&
+            Boolean(values.legal_name.trim()) &&
+            includePrimaryContact
+          ) {
+            try {
+              finalCustomer = await apiRequest<CustomerResponse>({
+                endpoint: customerEndpoint.activate(created.id),
+                method: "POST",
+                body: { revision: created.revision },
+              })
+            } catch {
+              // Keep created draft customer if activation fails
+            }
+          }
           onOpenChange(false)
-          onCreated?.(created)
+          onCreated?.(finalCustomer)
         },
         onError: (err) =>
           applyFormApiErrors(err, setError, undefined, {
@@ -210,9 +288,13 @@ export function CreateCustomerDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {CUSTOMER_TYPES.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
+                        {customerTypeItems.map((type) => (
+                          <SelectItem
+                            key={type.value}
+                            value={type.value}
+                            className="capitalize"
+                          >
+                            {type.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -223,10 +305,26 @@ export function CreateCustomerDialog({
 
               <Field>
                 <FieldLabel htmlFor="cust-industry">Industry</FieldLabel>
-                <Input
-                  id="cust-industry"
-                  placeholder="Financial Services"
-                  {...register("industry")}
+                <Controller
+                  control={control}
+                  name="industry"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger id="cust-industry">
+                        <SelectValue placeholder="Select industry..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {industryItems.map((ind) => (
+                          <SelectItem key={ind} value={ind}>
+                            {ind}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
               </Field>
 
@@ -243,14 +341,27 @@ export function CreateCustomerDialog({
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="cust-country">
-                  Country Code (ISO-2)
-                </FieldLabel>
-                <Input
-                  id="cust-country"
-                  placeholder="US"
-                  maxLength={2}
-                  {...register("country_code")}
+                <FieldLabel htmlFor="cust-country">Country (ISO-2)</FieldLabel>
+                <Controller
+                  control={control}
+                  name="country_code"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger id="cust-country">
+                        <SelectValue placeholder="Select country..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {COUNTRY_OPTIONS.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.name} ({c.code})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
                 <FieldError errors={[errors.country_code]} />
               </Field>
@@ -274,6 +385,82 @@ export function CreateCustomerDialog({
               </Field>
             </div>
 
+            <div className="space-y-3 rounded-lg border p-3">
+              <p className="text-sm font-medium">
+                Business Address (Optional)
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-1">Address Line 1</FieldLabel>
+                  <Input
+                    id="cust-addr-1"
+                    placeholder="123 Main St"
+                    {...register("address_line1")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-2">Address Line 2</FieldLabel>
+                  <Input
+                    id="cust-addr-2"
+                    placeholder="Suite 400"
+                    {...register("address_line2")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-city">City</FieldLabel>
+                  <Input
+                    id="cust-addr-city"
+                    placeholder="San Francisco"
+                    {...register("address_city")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-state">
+                    State / Region
+                  </FieldLabel>
+                  <Input
+                    id="cust-addr-state"
+                    placeholder="CA"
+                    {...register("address_state")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-zip">Postal Code</FieldLabel>
+                  <Input
+                    id="cust-addr-zip"
+                    placeholder="94105"
+                    {...register("address_postal_code")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cust-addr-country">
+                    Address Country
+                  </FieldLabel>
+                  <Controller
+                    control={control}
+                    name="address_country_code"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger id="cust-addr-country">
+                          <SelectValue placeholder="Select country..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {COUNTRY_OPTIONS.map((c) => (
+                            <SelectItem key={c.code} value={c.code}>
+                              {c.name} ({c.code})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </Field>
+              </div>
+            </div>
+
             <Field>
               <FieldLabel htmlFor="cust-notes">Internal Notes</FieldLabel>
               <Textarea
@@ -284,16 +471,30 @@ export function CreateCustomerDialog({
               />
             </Field>
 
-            <div className="rounded-lg border p-3">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                <Checkbox
-                  checked={includePrimaryContact}
-                  onCheckedChange={(checked) =>
-                    setIncludePrimaryContact(Boolean(checked))
-                  }
-                />
-                <span>Include Primary Contact now</span>
-              </label>
+            <div className="space-y-3 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <Checkbox
+                    checked={includePrimaryContact}
+                    onCheckedChange={(checked) =>
+                      setIncludePrimaryContact(Boolean(checked))
+                    }
+                  />
+                  <span>Include Primary Contact now</span>
+                </label>
+
+                {includePrimaryContact && (
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                    <Checkbox
+                      checked={activateImmediately}
+                      onCheckedChange={(checked) =>
+                        setActivateImmediately(Boolean(checked))
+                      }
+                    />
+                    <span>Activate immediately (if Legal Name filled)</span>
+                  </label>
+                )}
+              </div>
 
               {includePrimaryContact && (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -379,6 +580,12 @@ interface EditCustomerFormValues {
   industry: string
   organization_domain: string
   country_code: string
+  address_line1: string
+  address_line2: string
+  address_city: string
+  address_state: string
+  address_postal_code: string
+  address_country_code: string
   external_crm_ref: string
   support_tier_ref: string
   notes: string
@@ -398,6 +605,16 @@ export function EditCustomerDialog({
   onReloadRequested?: () => void
 }) {
   const updateMutation = useUpdateCustomer(customer.id)
+  const { data: customerOptions } = useCustomerOptions()
+  const customerTypeItems =
+    customerOptions?.customer_types ??
+    CUSTOMER_TYPES.map((value) => ({
+      value,
+      label: value.replace(/_/g, " "),
+    }))
+  const industryItems = customerOptions?.industries ?? []
+
+  const addr = (customer.business_address ?? {}) as Partial<BusinessAddress>
 
   const {
     control,
@@ -417,6 +634,12 @@ export function EditCustomerDialog({
       industry: customer.industry ?? "",
       organization_domain: customer.organization_domain ?? "",
       country_code: customer.country_code ?? "",
+      address_line1: addr.line1 ?? "",
+      address_line2: addr.line2 ?? "",
+      address_city: addr.city ?? "",
+      address_state: addr.state_or_region ?? "",
+      address_postal_code: addr.postal_code ?? "",
+      address_country_code: addr.country_code ?? "",
       external_crm_ref: customer.external_crm_ref ?? "",
       support_tier_ref: customer.support_tier_ref ?? "",
       notes: customer.notes ?? "",
@@ -433,6 +656,7 @@ export function EditCustomerDialog({
         industry: optionalText(values.industry),
         organization_domain: optionalText(values.organization_domain),
         country_code: optionalText(values.country_code)?.toUpperCase() ?? null,
+        business_address: buildBusinessAddress(values),
         external_crm_ref: optionalText(values.external_crm_ref),
         support_tier_ref: optionalText(values.support_tier_ref),
         ...(canEditNotes ? { notes: optionalText(values.notes) } : {}),
@@ -513,9 +737,13 @@ export function EditCustomerDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {CUSTOMER_TYPES.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
+                        {customerTypeItems.map((type) => (
+                          <SelectItem
+                            key={type.value}
+                            value={type.value}
+                            className="capitalize"
+                          >
+                            {type.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -526,7 +754,27 @@ export function EditCustomerDialog({
 
               <Field>
                 <FieldLabel htmlFor="edit-cust-industry">Industry</FieldLabel>
-                <Input id="edit-cust-industry" {...register("industry")} />
+                <Controller
+                  control={control}
+                  name="industry"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger id="edit-cust-industry">
+                        <SelectValue placeholder="Select industry..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {industryItems.map((ind) => (
+                          <SelectItem key={ind} value={ind}>
+                            {ind}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </Field>
 
               <Field>
@@ -541,12 +789,28 @@ export function EditCustomerDialog({
 
               <Field>
                 <FieldLabel htmlFor="edit-cust-country">
-                  Country Code (ISO-2)
+                  Country (ISO-2)
                 </FieldLabel>
-                <Input
-                  id="edit-cust-country"
-                  maxLength={2}
-                  {...register("country_code")}
+                <Controller
+                  control={control}
+                  name="country_code"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger id="edit-cust-country">
+                        <SelectValue placeholder="Select country..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {COUNTRY_OPTIONS.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.name} ({c.code})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
               </Field>
 
@@ -566,6 +830,65 @@ export function EditCustomerDialog({
                   {...register("support_tier_ref")}
                 />
               </Field>
+            </div>
+
+            <div className="space-y-3 rounded-lg border p-3">
+              <p className="text-sm font-medium">
+                Business Address (Optional)
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-1">Address Line 1</FieldLabel>
+                  <Input id="edit-addr-1" {...register("address_line1")} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-2">Address Line 2</FieldLabel>
+                  <Input id="edit-addr-2" {...register("address_line2")} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-city">City</FieldLabel>
+                  <Input id="edit-addr-city" {...register("address_city")} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-state">
+                    State / Region
+                  </FieldLabel>
+                  <Input id="edit-addr-state" {...register("address_state")} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-zip">Postal Code</FieldLabel>
+                  <Input
+                    id="edit-addr-zip"
+                    {...register("address_postal_code")}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="edit-addr-country">
+                    Address Country
+                  </FieldLabel>
+                  <Controller
+                    control={control}
+                    name="address_country_code"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger id="edit-addr-country">
+                          <SelectValue placeholder="Select country..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {COUNTRY_OPTIONS.map((c) => (
+                            <SelectItem key={c.code} value={c.code}>
+                              {c.name} ({c.code})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </Field>
+              </div>
             </div>
 
             {canEditNotes && (

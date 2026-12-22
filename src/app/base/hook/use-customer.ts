@@ -13,11 +13,24 @@ import type {
   CustomerLicenseListResponse,
   CustomerListParams,
   CustomerListResponse,
+  CustomerOptionsResponse,
   CustomerResponse,
   CustomerStatusReasonPayload,
   CustomerUpdatePayload,
   PrimaryContactSelectPayload,
 } from "../types/customer-types"
+
+export function useCustomerOptions() {
+  return useQuery({
+    queryKey: customerQueryKey.options(),
+    queryFn: () =>
+      apiRequest<CustomerOptionsResponse>({
+        endpoint: customerEndpoint.options,
+        method: "GET",
+      }),
+    staleTime: 1000 * 60 * 10,
+  })
+}
 
 export function useCustomers(params: CustomerListParams = {}) {
   return useQuery({
