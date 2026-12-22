@@ -101,7 +101,7 @@ export default function AuditPage() {
   const total = data?.total ?? 0
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6">
       <div className="flex items-center gap-3">
         <div className="flex size-10 items-center justify-center rounded-lg border border-border/60 bg-muted/30">
           <ClockCounterClockwiseIcon className="size-5 text-primary" />

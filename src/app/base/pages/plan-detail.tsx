@@ -326,7 +326,7 @@ export default function PlanDetailPage() {
     publishDraft.isPending
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button

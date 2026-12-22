@@ -59,7 +59,7 @@ export default function LicensesPage() {
   const total = licensesData?.total ?? 0
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg border border-border/60 bg-muted/30">

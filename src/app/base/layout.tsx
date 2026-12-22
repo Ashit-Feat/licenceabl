@@ -39,8 +39,8 @@ export default function BaseLayout() {
         <AppSidebar />
         <main className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
           <AppTopbar />
-          <div className="flex min-h-0 min-w-0 flex-1 justify-center overflow-auto p-6 sm:p-8">
-            <div className="w-full max-w-350">
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto p-6 sm:p-8">
+            <div className="mx-auto w-full max-w-350">
               <Outlet />
             </div>
           </div>
