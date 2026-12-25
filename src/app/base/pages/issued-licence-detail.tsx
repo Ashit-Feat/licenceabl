@@ -492,7 +492,7 @@ export function IssuedLicenceDetailPage() {
 
   useSetBreadcrumb([
     { label: "Dashboard", href: BASE_ROUTE.base },
-    { label: "Issued Licenses", href: BASE_ROUTE.issuedLicences },
+    { label: "Issued Licenses", href: BASE_ROUTE.issuedLicenses },
     { label: id || "" },
   ])
 

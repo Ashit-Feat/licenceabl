@@ -7,7 +7,6 @@ import {
 import { useCustomers } from "@/app/base/hook/use-customer"
 import { useLicenses } from "@/app/base/hook/use-license"
 import { useSetBreadcrumb } from "@/app/base/hook/use-set-breadcrumb"
-import type { LicenseResponse } from "@/app/base/types/license-types"
 import { PaginationControls } from "@/components/shared/pagination-controls"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -39,7 +38,7 @@ export default function LicensesPage() {
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
-  const [detailTarget, setDetailTarget] = useState<LicenseResponse | null>(null)
+  const [detailLicenseId, setDetailLicenseId] = useState<string | null>(null)
 
   const { data: customersData } = useCustomers({ limit: 100 })
   const customerNameById = useMemo(() => {
@@ -57,6 +56,8 @@ export default function LicensesPage() {
   })
   const licenses = licensesData?.items ?? []
   const total = licensesData?.total ?? 0
+  const detailTarget =
+    licenses.find((l) => l.id === detailLicenseId) ?? null
 
   return (
     <div className="space-y-6">
@@ -159,7 +160,7 @@ export default function LicensesPage() {
                       size="icon-sm"
                       variant="ghost"
                       title="View revisions & signed artifacts"
-                      onClick={() => setDetailTarget(lic)}
+                      onClick={() => setDetailLicenseId(lic.id)}
                     >
                       <EyeIcon className="size-4" />
                     </Button>
@@ -186,7 +187,7 @@ export default function LicensesPage() {
         license={detailTarget}
         open={Boolean(detailTarget)}
         onOpenChange={(open) => {
-          if (!open) setDetailTarget(null)
+          if (!open) setDetailLicenseId(null)
         }}
       />
     </div>

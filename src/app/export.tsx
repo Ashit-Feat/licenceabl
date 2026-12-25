@@ -35,12 +35,12 @@ export const ClientPage = lazy(() =>
     default: m.ClientPage,
   }))
 )
-export const LicencePage = lazy(() =>
+export const LicensePage = lazy(() =>
   import("./base/pages/licence").then((m) => ({
     default: m.LicencePage,
   }))
 )
-export const IssuedLicencesPage = lazy(() =>
+export const IssuedLicensesPage = lazy(() =>
   import("./base/pages/issued-licences").then((m) => ({
     default: m.IssuedLicencesPage,
   }))
@@ -55,12 +55,12 @@ export const ClientDetailPage = lazy(() =>
     default: m.ClientDetailPage,
   }))
 )
-export const LicenceDetailPage = lazy(() =>
+export const LicenseDetailPage = lazy(() =>
   import("./base/pages/licence-detail").then((m) => ({
     default: m.LicenceDetailPage,
   }))
 )
-export const IssuedLicenceDetailPage = lazy(() =>
+export const IssuedLicenseDetailPage = lazy(() =>
   import("./base/pages/issued-licence-detail").then((m) => ({
     default: m.IssuedLicenceDetailPage,
   }))

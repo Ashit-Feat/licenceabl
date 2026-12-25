@@ -32,7 +32,7 @@ export const SIDEBAR_BASE_MENU: SidebarMenuItemType[] = [
   },
   {
     name: "Licenses",
-    to: BASE_ROUTE.licence,
+    to: BASE_ROUTE.licenses,
     icon: CreditCardIcon,
     permission: LICENSING_PERMISSION.LICENSES_READ,
   },

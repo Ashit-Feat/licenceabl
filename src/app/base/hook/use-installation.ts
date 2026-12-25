@@ -1,7 +1,7 @@
 import { apiDownload, apiRequest, type QueryParams } from "@/lib/api-client"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { installationEndpoint } from "../const/endpoint"
-import { installationQueryKey } from "../const/query-key"
+import { installationQueryKey, licenseQueryKey } from "../const/query-key"
 import type {
   ActivationCredentialCreatePayload,
   ActivationCredentialCreateResponse,
@@ -11,6 +11,9 @@ import type {
   InstallationListParams,
   InstallationResponse,
   InstallationRetirePayload,
+  SaasTenantAuthorizePayload,
+  SaasTenantBindPayload,
+  SaasTenantBindingResponse,
 } from "../types/installation-types"
 
 export function useInstallations(params: InstallationListParams = {}) {
@@ -122,6 +125,52 @@ export function useDownloadDeploymentAuthorization() {
       anchor.click()
       anchor.remove()
       URL.revokeObjectURL(url)
+    },
+  })
+}
+
+export function useBindSaasTenant() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      body,
+      idempotencyKey,
+    }: {
+      body: SaasTenantBindPayload
+      idempotencyKey?: string
+    }) =>
+      apiRequest<SaasTenantBindingResponse>({
+        endpoint: installationEndpoint.saasTenants,
+        method: "POST",
+        body,
+        idempotencyKey,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.all() })
+      qc.invalidateQueries({ queryKey: installationQueryKey.all() })
+    },
+  })
+}
+
+export function useAuthorizeSaasTenant(tenantId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      body = {},
+      idempotencyKey,
+    }: {
+      body?: SaasTenantAuthorizePayload
+      idempotencyKey?: string
+    }) =>
+      apiRequest<DeploymentAuthorizationResponse>({
+        endpoint: installationEndpoint.authorizeSaasTenant(tenantId),
+        method: "POST",
+        body,
+        idempotencyKey,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.all() })
+      qc.invalidateQueries({ queryKey: installationQueryKey.all() })
     },
   })
 }

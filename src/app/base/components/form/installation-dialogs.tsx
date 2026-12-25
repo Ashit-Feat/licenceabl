@@ -11,6 +11,7 @@ import type {
   ConnectivityMode,
   InstallationResponse,
 } from "@/app/base/types/installation-types"
+import { CONNECTIVITY_MODE_OPTIONS } from "@/app/base/types/license-types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -45,6 +46,66 @@ interface RegisterInstallationFormValues {
   connectivity_mode: ConnectivityMode
   product_version: string
   public_key_pem: string
+}
+
+function normalizePublicKeyInput(raw: string): string {
+  const unescaped = raw.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").trim()
+  const lines = unescaped
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith("#"))
+
+  if (lines.length === 0) return ""
+  const joined = lines.join("\n")
+
+  if (joined.includes("-----BEGIN ") || joined.startsWith("ssh-ed25519 ")) {
+    return joined
+  }
+
+  const compact = lines.join("")
+  if (/^[0-9a-fA-F]{64}$/.test(compact)) {
+    return compact
+  }
+
+  try {
+    const padded = compact + "=".repeat((4 - (compact.length % 4)) % 4)
+    const decoded = atob(padded)
+    if (decoded.length === 32) {
+      return compact
+    }
+    const wrapped = compact.match(/.{1,64}/g)?.join("\n") ?? compact
+    return `-----BEGIN PUBLIC KEY-----\n${wrapped}\n-----END PUBLIC KEY-----`
+  } catch {
+    return joined
+  }
+}
+
+function validatePublicKeyInput(raw: string): true | string {
+  const normalized = normalizePublicKeyInput(raw)
+  if (!normalized) return "Public key is required"
+  if (normalized.length < 32) {
+    return "Invalid public key (minimum 32 characters)"
+  }
+  if (
+    normalized.includes("-----BEGIN PUBLIC KEY-----") &&
+    normalized.includes("-----END PUBLIC KEY-----")
+  ) {
+    return true
+  }
+  if (normalized.startsWith("ssh-ed25519 ")) {
+    return true
+  }
+  if (/^[0-9a-fA-F]{64}$/.test(normalized)) {
+    return true
+  }
+  try {
+    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4)
+    const decoded = atob(padded)
+    if (decoded.length >= 32) return true
+  } catch {
+    // fall through
+  }
+  return "Enter a valid Ed25519 public key (PEM block or plain base64/hex key)"
 }
 
 export function RegisterInstallationDialog({
@@ -92,6 +153,10 @@ export function RegisterInstallationDialog({
   }, [open, defaultCustomerId, defaultLicenseId, setValue])
 
   const selectedCustomerId = watch("customer_id")
+  const selectedMode = watch("connectivity_mode")
+  const selectedModeInfo = CONNECTIVITY_MODE_OPTIONS.find(
+    (m) => m.value === selectedMode
+  )
   const { data: licensesData } = useLicenses(
     selectedCustomerId ? { customer_id: selectedCustomerId, limit: 100 } : {}
   )
@@ -107,7 +172,7 @@ export function RegisterInstallationDialog({
           installation_name: values.installation_name.trim(),
           environment: values.environment.trim(),
           connectivity_mode: values.connectivity_mode,
-          public_key_pem: values.public_key_pem.trim(),
+          public_key_pem: normalizePublicKeyInput(values.public_key_pem),
           product_version: values.product_version.trim() || null,
         },
         idempotencyKey: crypto.randomUUID(),
@@ -291,13 +356,20 @@ export function RegisterInstallationDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="connected">Connected</SelectItem>
-                      <SelectItem value="restricted">Restricted</SelectItem>
-                      <SelectItem value="air_gapped">Air-Gapped</SelectItem>
+                      {CONNECTIVITY_MODE_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
               />
+              {selectedModeInfo && (
+                <p className="text-[11px] text-muted-foreground">
+                  {selectedModeInfo.description}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -311,20 +383,38 @@ export function RegisterInstallationDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="inst-pubkey">Ed25519 Public Key (PEM) *</Label>
+            <Label htmlFor="inst-pubkey">
+              Ed25519 Public Key (PEM or Plain) *
+            </Label>
             <Textarea
               id="inst-pubkey"
               rows={4}
-              placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"
+              placeholder={
+                "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA...\n-----END PUBLIC KEY-----\n\nOr paste plain key: MCowBQYDK2VwAyEA..."
+              }
               className="font-mono text-xs"
               {...register("public_key_pem", {
-                required: "Public key PEM is required",
-                minLength: { value: 32, message: "Invalid PEM public key" },
+                required: "Public key is required",
+                validate: validatePublicKeyInput,
+                onBlur: (e) => {
+                  const normalized = normalizePublicKeyInput(e.target.value)
+                  if (normalized && normalized !== e.target.value) {
+                    setValue("public_key_pem", normalized, {
+                      shouldValidate: true,
+                    })
+                  }
+                },
               })}
             />
-            {errors.public_key_pem && (
+            {errors.public_key_pem ? (
               <p className="text-xs text-destructive">
                 {errors.public_key_pem.message}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Paste either a full PEM block (-----BEGIN PUBLIC KEY----- ...
+                -----END PUBLIC KEY-----) or a plain Ed25519 public key exported
+                from the customer&apos;s Agentabl server.
               </p>
             )}
           </div>

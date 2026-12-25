@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
 import { useAuth } from "@/app/auth/hook/use-auth"
 import { BASE_ROUTE } from "@/app/base/const/route"
 import { useCatalogEntitlements } from "@/app/base/hook/use-catalog"
@@ -13,14 +13,16 @@ import {
 } from "@/app/base/hook/use-license"
 import { useSetBreadcrumb } from "@/app/base/hook/use-set-breadcrumb"
 import type { EntitlementDefinition } from "@/app/base/types/catalog-types"
-import type {
-  DeploymentType,
-  EntitlementState,
-  PlanConfigurationPayload,
-  PlanEntitlementValue,
-  PlanValidationIssue,
+import {
+  CONNECTIVITY_MODE_OPTIONS,
+  type DeploymentType,
+  type EntitlementState,
+  type PlanConfigurationPayload,
+  type PlanEntitlementValue,
+  type PlanValidationIssue,
 } from "@/app/base/types/license-types"
 import { FormErrorAlert } from "@/components/shared/form-error-alert"
+import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -44,6 +46,8 @@ import {
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
   ArrowLeftIcon,
+  CaretDownIcon,
+  CaretRightIcon,
   CheckCircleIcon,
   FloppyDiskIcon,
   MagnifyingGlassIcon,
@@ -54,12 +58,6 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react"
 import { useNavigate, useParams } from "react-router-dom"
-
-const CONNECTIVITY_OPTIONS = [
-  { value: "connected", label: "Connected" },
-  { value: "restricted", label: "Restricted" },
-  { value: "air_gapped", label: "Air-Gapped" },
-] as const
 
 const DEPLOYMENT_OPTIONS: { value: DeploymentType; label: string }[] = [
   { value: "on_premises", label: "On-Premises" },
@@ -159,19 +157,29 @@ export default function PlanDetailPage() {
   const [changeSummary, setChangeSummary] = useState("")
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("all")
+  const [expandedVersions, setExpandedVersions] = useState<
+    Record<number, boolean>
+  >({})
+  const [confirmPublishOpen, setConfirmPublishOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [validationResult, setValidationResult] = useState<{
     valid: boolean
     issues: PlanValidationIssue[]
   } | null>(null)
+  const validationRef = useRef<HTMLDivElement | null>(null)
+  const loadedDraftIdRef = useRef<string | null>(null)
   const [statusBanner, setStatusBanner] = useState<string | null>(null)
 
   useEffect(() => {
     if (activeDraft) {
       setConfig(activeDraft.configuration)
       setChangeSummary(activeDraft.change_summary ?? "")
-      setValidationResult(null)
+      if (loadedDraftIdRef.current !== activeDraft.id) {
+        loadedDraftIdRef.current = activeDraft.id
+        setValidationResult(null)
+      }
     } else {
+      loadedDraftIdRef.current = null
       setConfig(null)
     }
   }, [activeDraft])
@@ -269,7 +277,14 @@ export default function PlanDetailPage() {
     if (savedRevision === null) return
     try {
       const res = await validateDraft.mutateAsync()
+      setStatusBanner(null)
       setValidationResult({ valid: res.valid, issues: res.issues })
+      setTimeout(() => {
+        validationRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        })
+      }, 50)
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to validate draft."
@@ -379,6 +394,7 @@ export default function PlanDetailPage() {
 
       {validationResult && (
         <div
+          ref={validationRef}
           className={`space-y-1.5 rounded-lg border px-4 py-3 text-sm ${
             validationResult.valid
               ? "border-primary/40 bg-primary/10"
@@ -404,9 +420,9 @@ export default function PlanDetailPage() {
                 <li key={idx}>
                   <span className="font-medium uppercase">{issue.severity}:</span>{" "}
                   {issue.message}
-                  {issue.entitlement_key && (
+                  {issue.key && (
                     <span className="ml-1 font-mono text-muted-foreground">
-                      ({issue.entitlement_key})
+                      ({issue.key})
                     </span>
                   )}
                 </li>
@@ -453,7 +469,11 @@ export default function PlanDetailPage() {
                   </>
                 )}
                 {canPublish && (
-                  <Button size="sm" onClick={handlePublish} disabled={isBusy}>
+                  <Button
+                    size="sm"
+                    onClick={() => setConfirmPublishOpen(true)}
+                    disabled={isBusy}
+                  >
                     <RocketLaunchIcon className="mr-1.5 size-4" />
                     {publishDraft.isPending
                       ? "Publishing..."
@@ -471,14 +491,21 @@ export default function PlanDetailPage() {
                     const checked = config.supported_deployments.includes(
                       opt.value
                     )
+                    const locked = versions.length > 0
                     return (
                       <label
                         key={opt.value}
-                        className="flex cursor-pointer items-center gap-2 text-sm"
+                        className={`flex items-center gap-2 text-sm ${
+                          locked
+                            ? "cursor-not-allowed opacity-60"
+                            : "cursor-pointer"
+                        }`}
                       >
                         <Checkbox
                           checked={checked}
+                          disabled={locked}
                           onCheckedChange={(next) => {
+                            if (locked) return
                             const nextList = next
                               ? [...config.supported_deployments, opt.value]
                               : config.supported_deployments.filter(
@@ -495,21 +522,28 @@ export default function PlanDetailPage() {
                     )
                   })}
                 </div>
+                {versions.length > 0 && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Locked after v1 is published so existing licenses remain
+                    compatible.
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
                 <Label>Permitted Connectivity Modes</Label>
-                <div className="flex flex-wrap gap-4 pt-1">
-                  {CONNECTIVITY_OPTIONS.map((opt) => {
+                <div className="space-y-2 pt-1">
+                  {CONNECTIVITY_MODE_OPTIONS.map((opt) => {
                     const checked = config.permitted_connectivity_modes.includes(
                       opt.value
                     )
                     return (
                       <label
                         key={opt.value}
-                        className="flex cursor-pointer items-center gap-2 text-sm"
+                        className="flex cursor-pointer items-start gap-2.5 text-sm"
                       >
                         <Checkbox
+                          className="mt-0.5"
                           checked={checked}
                           onCheckedChange={(next) => {
                             const nextList = next
@@ -526,7 +560,14 @@ export default function PlanDetailPage() {
                             })
                           }}
                         />
-                        <span>{opt.label}</span>
+                        <div>
+                          <div className="font-medium leading-none">
+                            {opt.label}
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {opt.description}
+                          </p>
+                        </div>
                       </label>
                     )
                   })}
@@ -836,6 +877,7 @@ export default function PlanDetailPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Version</TableHead>
+                <TableHead>Deployments & Modes</TableHead>
                 <TableHead>Summary</TableHead>
                 <TableHead>Published At</TableHead>
               </TableRow>
@@ -844,31 +886,183 @@ export default function PlanDetailPage() {
               {versions.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={3}
+                    colSpan={4}
                     className="py-6 text-center text-sm text-muted-foreground"
                   >
                     No published versions yet.
                   </TableCell>
                 </TableRow>
               ) : (
-                versions.map((v) => (
-                  <TableRow key={v.id}>
-                    <TableCell className="font-mono font-medium">
-                      v{v.version_number}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {v.change_summary ?? "—"}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {new Date(v.published_at).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
-                ))
+                versions.map((v) => {
+                  const isExpanded = Boolean(expandedVersions[v.version_number])
+                  const prevVersion = versions.find(
+                    (pv) => pv.version_number === v.version_number - 1
+                  )
+                  const entEntries = Object.entries(
+                    v.snapshot?.entitlements ?? {}
+                  ).sort(([a], [b]) => a.localeCompare(b))
+                  return (
+                    <Fragment key={v.id}>
+                      <TableRow
+                        className="cursor-pointer"
+                        onClick={() =>
+                          setExpandedVersions((prev) => ({
+                            ...prev,
+                            [v.version_number]: !prev[v.version_number],
+                          }))
+                        }
+                      >
+                        <TableCell className="font-mono font-medium">
+                          <div className="flex items-center gap-1.5">
+                            {isExpanded ? (
+                              <CaretDownIcon className="size-3.5 text-muted-foreground" />
+                            ) : (
+                              <CaretRightIcon className="size-3.5 text-muted-foreground" />
+                            )}
+                            <span>v{v.version_number}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          <div className="flex flex-wrap gap-1">
+                            {v.snapshot?.supported_deployments.map((d) => (
+                              <Badge
+                                key={d}
+                                variant="outline"
+                                className="capitalize"
+                              >
+                                {d.replace("_", "-")}
+                              </Badge>
+                            ))}
+                            {v.snapshot?.permitted_connectivity_modes.map(
+                              (m) => (
+                                <Badge
+                                  key={m}
+                                  variant="secondary"
+                                  className="capitalize"
+                                >
+                                  {m.replace("_", "-")}
+                                </Badge>
+                              )
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {v.change_summary ?? "—"}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(v.published_at).toLocaleString()}
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded && v.snapshot && (
+                        <TableRow className="bg-muted/20 hover:bg-muted/20">
+                          <TableCell colSpan={4} className="p-4">
+                            <div className="space-y-3 text-xs">
+                              <div className="flex flex-wrap gap-4 text-muted-foreground">
+                                <span>
+                                  Validity:{" "}
+                                  <strong className="text-foreground">
+                                    {v.snapshot.default_validity_days} days
+                                  </strong>
+                                </span>
+                                <span>
+                                  Grace:{" "}
+                                  <strong className="text-foreground">
+                                    {v.snapshot.default_grace_days} days
+                                  </strong>
+                                </span>
+                                <span>
+                                  Entitlements:{" "}
+                                  <strong className="text-foreground">
+                                    {entEntries.length}
+                                  </strong>
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                {entEntries.map(([key, ent]) => {
+                                  const prevEnt =
+                                    prevVersion?.snapshot?.entitlements?.[key]
+                                  const changed =
+                                    prevEnt &&
+                                    (prevEnt.state !== ent.state ||
+                                      prevEnt.limit !== ent.limit ||
+                                      prevEnt.enabled !== ent.enabled)
+                                  return (
+                                    <div
+                                      key={key}
+                                      className={`rounded-md border px-2.5 py-2 ${
+                                        changed
+                                          ? "border-primary/50 bg-primary/5"
+                                          : "border-border/50 bg-card"
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate font-mono text-[11px] font-medium">
+                                          {key}
+                                        </span>
+                                        {changed && (
+                                          <Badge
+                                            variant="secondary"
+                                            className="text-[10px]"
+                                          >
+                                            Changed vs v{v.version_number - 1}
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="mt-1 text-muted-foreground">
+                                        {ent.value_type === "boolean"
+                                          ? ent.enabled
+                                            ? "Enabled"
+                                            : "Disabled"
+                                          : ent.state === "unlimited"
+                                            ? "Unlimited"
+                                            : ent.state === "disabled"
+                                              ? "Disabled"
+                                              : `${ent.limit ?? 0}${ent.unit ? ` ${ent.unit}` : ""}`}
+                                        {changed && prevEnt && (
+                                          <span className="ml-1.5 text-[11px] text-primary">
+                                            (was{" "}
+                                            {prevEnt.value_type === "boolean"
+                                              ? prevEnt.enabled
+                                                ? "Enabled"
+                                                : "Disabled"
+                                              : prevEnt.state === "unlimited"
+                                                ? "Unlimited"
+                                                : prevEnt.state === "disabled"
+                                                  ? "Disabled"
+                                                  : `${prevEnt.limit ?? 0}`}
+                                            )
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
+                  )
+                })
               )}
             </TableBody>
           </Table>
         </div>
       </div>
+
+      <ConfirmActionDialog
+        open={confirmPublishOpen}
+        onOpenChange={setConfirmPublishOpen}
+        title="Publish Plan Version?"
+        description="Are you sure you want to publish this plan version? Published versions are immutable and cannot be edited afterward."
+        confirmLabel="Publish Version"
+        isPending={publishDraft.isPending}
+        onConfirm={() => {
+          setConfirmPublishOpen(false)
+          void handlePublish()
+        }}
+      />
     </div>
   )
 }

@@ -30,7 +30,7 @@ export function LicenceDetailPage() {
     },
     {
       label: "Licenses",
-      href: BASE_ROUTE.licence,
+      href: BASE_ROUTE.licenses,
     },
     {
       label: id || "",

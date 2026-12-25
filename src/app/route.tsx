@@ -18,9 +18,9 @@ import {
   ClientDetailPage,
   ClientPage,
   DashboardPage,
-  IssuedLicenceDetailPage,
-  IssuedLicencesPage,
-  LicenceDetailPage,
+  IssuedLicenseDetailPage,
+  IssuedLicensesPage,
+  LicenseDetailPage,
   LoginPage,
   MfaVerifyPage,
   ProductDetailPage,
@@ -99,7 +99,7 @@ export default function AppRoute() {
           }
         />
         <Route
-          path={BASE_ROUTE.licence}
+          path={BASE_ROUTE.licenses}
           element={
             <LazyElement>
               <LicensesPage />
@@ -107,10 +107,10 @@ export default function AppRoute() {
           }
         />
         <Route
-          path={BASE_ROUTE.issuedLicences}
+          path={BASE_ROUTE.issuedLicenses}
           element={
             <LazyElement>
-              <IssuedLicencesPage />
+              <IssuedLicensesPage />
             </LazyElement>
           }
         />
@@ -131,18 +131,18 @@ export default function AppRoute() {
           }
         />
         <Route
-          path={BASE_ROUTE.licenceDetail()}
+          path={BASE_ROUTE.licenseDetail()}
           element={
             <LazyElement>
-              <LicenceDetailPage />
+              <LicenseDetailPage />
             </LazyElement>
           }
         />
         <Route
-          path={BASE_ROUTE.issuedLicenceDetail()}
+          path={BASE_ROUTE.issuedLicenseDetail()}
           element={
             <LazyElement>
-              <IssuedLicenceDetailPage />
+              <IssuedLicenseDetailPage />
             </LazyElement>
           }
         />

@@ -1,5 +1,31 @@
 export type DeploymentType = "on_premises" | "saas"
 export type LicenseCategory = "subscription" | "trial"
+export type ConnectivityModeValue = "connected" | "restricted" | "air_gapped"
+
+export const CONNECTIVITY_MODE_OPTIONS: {
+  value: ConnectivityModeValue
+  label: string
+  description: string
+}[] = [
+  {
+    value: "connected",
+    label: "Connected",
+    description:
+      "Server has internet access; activates online with an act_... key and auto-renews leases.",
+  },
+  {
+    value: "restricted",
+    label: "Restricted",
+    description:
+      "Limited/proxied internet; activates online with longer offline lease tolerance.",
+  },
+  {
+    value: "air_gapped",
+    label: "Air-Gapped",
+    description:
+      "No internet access; activates manually using signed .jws files.",
+  },
+]
 
 export interface PlanSummary {
   id: string
@@ -56,7 +82,7 @@ export interface PlanValidationIssue {
   code: string
   severity: "error" | "warning"
   message: string
-  entitlement_key?: string | null
+  key?: string | null
 }
 
 export interface PlanDraftValidationResponse {
@@ -84,6 +110,20 @@ export interface PlanListResponse {
   offset: number
 }
 
+export interface LicenseDeploymentSummary {
+  deployment_binding_type:
+    | "unprovisioned"
+    | "on_premises_installation"
+    | "saas_tenant"
+  installation_id: string | null
+  installation_uid: string | null
+  installation_name: string | null
+  saas_tenant_binding_id: string | null
+  tenant_key: string | null
+  workspace_id: string | null
+  provisioning_status: string
+}
+
 export interface LicenseResponse {
   id: string
   license_number: string
@@ -94,6 +134,7 @@ export interface LicenseResponse {
   administrative_status: string
   next_revision_number: number
   revision: number
+  deployment?: LicenseDeploymentSummary | null
   created_at: string
   updated_at: string
 }
@@ -105,6 +146,22 @@ export interface LicenseListResponse {
   offset: number
 }
 
+export type LicenseChangePurpose =
+  | "initial_issuance"
+  | "amendment"
+  | "renewal"
+  | "plan_change"
+
+export interface LicenseDraftConfigurationPayload {
+  license_category: LicenseCategory
+  effective_from: string
+  expires_at: string
+  grace_days: number
+  connected_lease_ttl_days: number
+  max_installations: number
+  permitted_connectivity_modes: ("connected" | "restricted" | "air_gapped")[]
+}
+
 export interface LicenseCreatePayload {
   customer_id: string
   agreement_reference_id?: string | null
@@ -113,15 +170,25 @@ export interface LicenseCreatePayload {
   plan_id: string
   plan_version_number: number
   change_summary?: string | null
-  configuration: {
-    license_category: LicenseCategory
-    effective_from: string
-    expires_at: string
-    grace_days: number
-    connected_lease_ttl_days: number
-    max_installations: number
-    permitted_connectivity_modes: ("connected" | "restricted" | "air_gapped")[]
-  }
+  configuration: LicenseDraftConfigurationPayload
+}
+
+export interface LicenseDraftCreatePayload {
+  source_revision_number?: number | null
+  plan_id?: string | null
+  plan_version_number?: number | null
+  change_purpose: LicenseChangePurpose
+  change_summary?: string | null
+  configuration?: LicenseDraftConfigurationPayload | null
+}
+
+export interface LicenseDraftUpdatePayload {
+  revision: number
+  plan_id?: string | null
+  plan_version_number?: number | null
+  change_purpose?: LicenseChangePurpose | null
+  change_summary?: string | null
+  configuration?: LicenseDraftConfigurationPayload | null
 }
 
 export interface LicenseDraftResponse {
@@ -129,8 +196,12 @@ export interface LicenseDraftResponse {
   license_id: string
   status: string
   revision: number
-  plan_id: string
-  plan_version_number: number
+  plan_id?: string
+  plan_version_id?: string
+  plan_version_number?: number
+  change_purpose?: LicenseChangePurpose
+  change_summary?: string | null
+  configuration?: LicenseDraftConfigurationPayload
   created_at: string
 }
 
@@ -144,6 +215,14 @@ export interface LicenseRevisionResponse {
   license_id: string
   revision_number: number
   license_category: string
+  change_purpose?: LicenseChangePurpose
+  change_summary?: string | null
+  permitted_connectivity_modes?: ConnectivityModeValue[]
+  resolved_snapshot?: {
+    plan_code?: string
+    plan_version_number?: number
+    [key: string]: unknown
+  }
   effective_from: string
   expires_at: string
   issued_at: string

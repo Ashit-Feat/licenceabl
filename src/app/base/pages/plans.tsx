@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { useAuth } from "@/app/auth/hook/use-auth"
 import { BASE_ROUTE } from "@/app/base/const/route"
 import {
   useCreatePlan,
   usePlans,
+  usePlanVersions,
   useRetirePlan,
 } from "@/app/base/hook/use-license"
 import { useSetBreadcrumb } from "@/app/base/hook/use-set-breadcrumb"
@@ -41,6 +42,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { applyFormApiErrors } from "@/lib/api-error"
 import { LICENSING_PERMISSION } from "@/lib/permissions"
 import {
+  CaretDownIcon,
+  CaretRightIcon,
   DotsThreeIcon,
   EyeIcon,
   MagnifyingGlassIcon,
@@ -53,6 +56,84 @@ import { useNavigate } from "react-router-dom"
 
 const PAGE_SIZE = 20
 
+function PlanVersionsSubRow({
+  planId,
+  onOpenPlan,
+}: {
+  planId: string
+  onOpenPlan: () => void
+}) {
+  const { data: versions = [], isLoading } = usePlanVersions(planId)
+  const sorted = [...versions].sort(
+    (a, b) => b.version_number - a.version_number
+  )
+
+  return (
+    <TableRow className="bg-muted/20 hover:bg-muted/20">
+      <TableCell colSpan={5} className="p-3 pl-10">
+        {isLoading ? (
+          <p className="text-xs text-muted-foreground">Loading versions...</p>
+        ) : sorted.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No published versions yet.
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            {sorted.map((v) => (
+              <div
+                key={v.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/50 bg-card px-3 py-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="secondary" className="font-mono">
+                    v{v.version_number}
+                  </Badge>
+                  {v.snapshot && (
+                    <>
+                      <span className="text-muted-foreground">
+                        {v.snapshot.default_validity_days}d validity ·{" "}
+                        {v.snapshot.default_grace_days}d grace
+                      </span>
+                      <span className="text-muted-foreground">
+                        ·{" "}
+                        {v.snapshot.supported_deployments
+                          .map((d) => d.replace("_", "-"))
+                          .join(", ")}
+                      </span>
+                      <span className="text-muted-foreground">
+                        ·{" "}
+                        {v.snapshot.permitted_connectivity_modes
+                          .map((m) => m.replace("_", "-"))
+                          .join(", ")}
+                      </span>
+                    </>
+                  )}
+                  {v.change_summary && (
+                    <span className="text-foreground/80">
+                      — {v.change_summary}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <span>{new Date(v.published_at).toLocaleDateString()}</span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 px-2 text-xs"
+                    onClick={onOpenPlan}
+                  >
+                    Open
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </TableCell>
+    </TableRow>
+  )
+}
+
 export default function PlansPage() {
   useSetBreadcrumb([{ label: "Plans" }])
 
@@ -64,6 +145,13 @@ export default function PlansPage() {
   const [page, setPage] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
   const [retireTarget, setRetireTarget] = useState<PlanSummary | null>(null)
+  const [expandedPlanIds, setExpandedPlanIds] = useState<Record<string, boolean>>(
+    {}
+  )
+
+  const toggleExpand = (planId: string) => {
+    setExpandedPlanIds((prev) => ({ ...prev, [planId]: !prev[planId] }))
+  }
   const canRetire = hasPermission(LICENSING_PERMISSION.PLANS_RETIRE)
 
   const { data: plansData, isLoading } = usePlans({
@@ -153,7 +241,7 @@ export default function PlansPage() {
             <TableRow>
               <TableHead>Plan</TableHead>
               <TableHead>Code</TableHead>
-              <TableHead>Published Version</TableHead>
+              <TableHead>Published Versions</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -178,65 +266,126 @@ export default function PlansPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              plans.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium">{p.name}</TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {p.code}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {p.next_version_number > 1
-                      ? `v${p.next_version_number - 1}`
-                      : "None"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className="capitalize">{p.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {canRetire && p.status !== "retired" ? (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+              plans.map((p) => {
+                const versionCount = Math.max(0, p.next_version_number - 1)
+                const isExpanded = Boolean(expandedPlanIds[p.id])
+                return (
+                  <Fragment key={p.id}>
+                    <TableRow>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-1.5">
+                          {versionCount > 0 ? (
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              className="size-6"
+                              title={
+                                isExpanded
+                                  ? "Hide versions"
+                                  : "Show all versions"
+                              }
+                              onClick={() => toggleExpand(p.id)}
+                            >
+                              {isExpanded ? (
+                                <CaretDownIcon className="size-3.5" />
+                              ) : (
+                                <CaretRightIcon className="size-3.5" />
+                              )}
+                            </Button>
+                          ) : (
+                            <span className="inline-block w-6" />
+                          )}
+                          <span>{p.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-muted-foreground">
+                        {p.code}
+                      </TableCell>
+                      <TableCell>
+                        {versionCount === 0 ? (
+                          <span className="text-xs text-muted-foreground">
+                            None
+                          </span>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1">
+                            {Array.from(
+                              { length: versionCount },
+                              (_, idx) => versionCount - idx
+                            ).map((ver) => (
+                              <Badge
+                                key={ver}
+                                variant={
+                                  ver === versionCount ? "secondary" : "outline"
+                                }
+                                className="cursor-pointer font-mono text-[11px]"
+                                onClick={() => toggleExpand(p.id)}
+                              >
+                                v{ver}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className="capitalize">{p.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {canRetire && p.status !== "retired" ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                title="Actions"
+                              >
+                                <DotsThreeIcon className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-52 whitespace-nowrap"
+                            >
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  navigate(BASE_ROUTE.planDetail(p.id))
+                                }
+                              >
+                                <EyeIcon className="mr-2 size-4" />
+                                Configure & Versions
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() => setRetireTarget(p)}
+                              >
+                                <ProhibitIcon className="mr-2 size-4" />
+                                Retire Plan
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : (
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            title="Actions"
+                            title="Configure & versions"
+                            onClick={() =>
+                              navigate(BASE_ROUTE.planDetail(p.id))
+                            }
                           >
-                            <DotsThreeIcon className="size-4" />
+                            <EyeIcon className="size-4" />
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-52 whitespace-nowrap"
-                        >
-                          <DropdownMenuItem
-                            onClick={() => navigate(BASE_ROUTE.planDetail(p.id))}
-                          >
-                            <EyeIcon className="mr-2 size-4" />
-                            Configure & Versions
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => setRetireTarget(p)}
-                          >
-                            <ProhibitIcon className="mr-2 size-4" />
-                            Retire Plan
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    ) : (
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        title="Configure & versions"
-                        onClick={() => navigate(BASE_ROUTE.planDetail(p.id))}
-                      >
-                        <EyeIcon className="size-4" />
-                      </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                    {isExpanded && versionCount > 0 && (
+                      <PlanVersionsSubRow
+                        planId={p.id}
+                        onOpenPlan={() => navigate(BASE_ROUTE.planDetail(p.id))}
+                      />
                     )}
-                  </TableCell>
-                </TableRow>
-              ))
+                  </Fragment>
+                )
+              })
             )}
           </TableBody>
         </Table>

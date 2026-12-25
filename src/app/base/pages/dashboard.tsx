@@ -63,7 +63,7 @@ export function DashboardPage() {
     {
       label: "Licenses",
       value: canReadLicenses ? (licensesData?.total ?? 0) : "—",
-      href: BASE_ROUTE.licence,
+      href: BASE_ROUTE.licenses,
       icon: CertificateIcon,
     },
     {
@@ -115,7 +115,7 @@ export function DashboardPage() {
               description="Latest commercial licenses created or issued"
             />
             <Button asChild size="sm" variant="outline">
-              <Link to={BASE_ROUTE.licence}>View All</Link>
+              <Link to={BASE_ROUTE.licenses}>View All</Link>
             </Button>
           </div>
 

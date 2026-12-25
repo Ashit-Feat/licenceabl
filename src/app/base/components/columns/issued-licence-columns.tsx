@@ -36,7 +36,7 @@ export const issuedLicenceColumns = columnHelper.columns([
       const issuedLicence = info.row?.original
       return (
         <TableLinkCard
-          to={BASE_ROUTE.issuedLicenceDetail(issuedLicence.id)}
+          to={BASE_ROUTE.issuedLicenseDetail(issuedLicence.id)}
           title={issuedLicence?.name}
           description={issuedLicence?.remark}
         />
@@ -78,7 +78,7 @@ export const issuedLicenceColumns = columnHelper.columns([
       const licence = info.row?.original.licence
       return (
         <TableLinkCard
-          to={BASE_ROUTE.licenceDetail(licence.id)}
+          to={BASE_ROUTE.licenseDetail(licence.id)}
           title={licence?.name}
           description={licence?.description}
           logo={licence?.logo}

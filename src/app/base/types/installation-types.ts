@@ -21,6 +21,32 @@ export interface InstallationRetirePayload {
   reason: string
 }
 
+export interface SaasTenantBindPayload {
+  tenant_key: string
+  customer_id: string
+  license_id: string
+  workspace_id?: string | null
+  environment?: string
+}
+
+export interface SaasTenantBindingResponse {
+  id: string
+  tenant_key: string
+  customer_id: string
+  license_id: string
+  workspace_id: string | null
+  environment: string
+  status: string
+  next_allocation_revision: number
+  next_lease_sequence: number
+  created_at: string
+  updated_at: string
+}
+
+export interface SaasTenantAuthorizePayload {
+  notes?: string | null
+}
+
 export interface InstallationResponse {
   id: string
   installation_uid: string
@@ -52,6 +78,8 @@ export interface DeploymentAuthorizationResponse {
   allocation_id: string | null
   lease_sequence: number
   issued_at: string
+  effective_from?: string
+  expires_at?: string
   valid_from: string
   valid_until: string
   grace_until: string | null

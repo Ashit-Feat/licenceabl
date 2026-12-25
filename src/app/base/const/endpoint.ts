@@ -55,6 +55,9 @@ export const installationEndpoint = {
     `/installations/${installationId}/authorizations`,
   downloadAuthorization: (authorizationId: string) =>
     `/deployment-authorizations/${authorizationId}/download`,
+  saasTenants: "/saas-tenants",
+  authorizeSaasTenant: (tenantId: string) =>
+    `/saas-tenants/${tenantId}/authorize`,
   activationCredentials: "/activation-credentials",
   revokeActivationCredential: (credentialId: string) =>
     `/activation-credentials/${credentialId}/revoke`,
@@ -83,6 +86,9 @@ export const licenseEndpoint = {
   create: "/licenses",
   detail: (licenseId: string) => `/licenses/${licenseId}`,
   drafts: (licenseId: string) => `/licenses/${licenseId}/drafts`,
+  createDraft: (licenseId: string) => `/licenses/${licenseId}/drafts`,
+  updateDraft: (licenseId: string, draftId: string) =>
+    `/licenses/${licenseId}/drafts/${draftId}`,
   issueDraft: (licenseId: string, draftId: string) =>
     `/licenses/${licenseId}/drafts/${draftId}/issue`,
   abandonDraft: (licenseId: string, draftId: string) =>

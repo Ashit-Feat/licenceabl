@@ -13,7 +13,9 @@ import {
 import type {
   LicenseCreatePayload,
   LicenseCreateResponse,
+  LicenseDraftCreatePayload,
   LicenseDraftResponse,
+  LicenseDraftUpdatePayload,
   LicenseListResponse,
   LicenseRevisionResponse,
   PlanConfigurationPayload,
@@ -238,6 +240,43 @@ export function useLicenseDrafts(licenseId: string) {
         method: "GET",
       }),
     enabled: Boolean(licenseId),
+  })
+}
+
+export function useCreateLicenseDraft(licenseId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      body,
+      idempotencyKey,
+    }: {
+      body: LicenseDraftCreatePayload
+      idempotencyKey?: string
+    }) =>
+      apiRequest<LicenseDraftResponse>({
+        endpoint: licenseEndpoint.createDraft(licenseId),
+        method: "POST",
+        body,
+        idempotencyKey,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.all() })
+    },
+  })
+}
+
+export function useUpdateLicenseDraft(licenseId: string, draftId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: LicenseDraftUpdatePayload) =>
+      apiRequest<LicenseDraftResponse>({
+        endpoint: licenseEndpoint.updateDraft(licenseId, draftId),
+        method: "PATCH",
+        body,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: licenseQueryKey.all() })
+    },
   })
 }
 
